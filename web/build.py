@@ -70,7 +70,7 @@ cut("const socksOf=id=>{", "function redraw(){", "")
 cut("async function connect(){", "const halo=new THREE.Sprite", backend + "\n")
 
 # a report button on other people's wishes
-sub('<p id="sockhint">', '<button id="report">Report this wish</button>\n  <div id="reportask" hidden><p>Hide this wish and report it?</p><button id="reportyes">Yes, report it</button><button id="reportno">Keep it</button></div>\n  <p id="sockhint">')
+sub('<p id="sockhint">', '<button id="report">Report this wish</button>\n  <div id="reportask" hidden><p>Hide this wish for you and send it for review?</p><button id="reportyes">Yes, report it</button><button id="reportno">Keep it</button></div>\n  <p id="sockhint">')
 sub("$('sock').hidden=$('sockhint').hidden=mine||own;$('socks').hidden=mine;",
     "$('sock').hidden=$('sockhint').hidden=mine||own;$('socks').hidden=mine;$('report').hidden=mine||own||!online;$('reportask').hidden=true;")
 sub("$('another').addEventListener('click',()=>{",

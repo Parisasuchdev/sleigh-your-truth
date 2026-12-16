@@ -78,14 +78,11 @@ returns void language sql security definer set search_path = public as $$
   insert into socks values (p_wish, p_device) on conflict do nothing;
 $$;
 
--- three reports from different networks hide a wish until you check it
+-- a report only flags a wish for you to review; nothing is hidden until you hide it
 create or replace function report_wish(p_wish text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   insert into reports values (p_wish, visitor_tag()) on conflict do nothing;
-  if (select count(*) from reports where wish_id = p_wish) >= 3 then
-    update wishes set hidden = true where id = p_wish;
-  end if;
 end $$;
 
 revoke execute on function visitor_tag() from public, anon, authenticated;

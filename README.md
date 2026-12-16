@@ -1,6 +1,6 @@
 # Wish It Forward
 
-A little Christmas tree where every wish is for someone else.
+A Christmas tree where people say how they think the world should be.
 
 **Visit:** https://wish-it-forward.globaltree.workers.dev/
 

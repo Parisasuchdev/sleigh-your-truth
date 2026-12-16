@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wish It Forward</title>
-<meta name="claude:search" content="A walkable 3D Christmas scene: a small, round figure in a flannel shirt and bobble hat walks into a cozy living room with one giant Christmas tree, writes a wish for someone else, climbs a spiral staircase and hangs it, where it becomes a small light. The room has a stone fireplace with stockings, armchairs, glowing lamps, and tall windows onto a snowy village of lit houses. Drag to turn the view and use the keys or an on-screen joystick to walk, like a third-person exploration scene.">
+<meta name="claude:search" content="A walkable 3D Christmas scene: a small, round figure in a flannel shirt and bobble hat walks into a cozy living room with one giant Christmas tree, writes a wish for the world, climbs a spiral staircase and hangs it, where it becomes a small light. The room has a stone fireplace with stockings, armchairs, glowing lamps, and tall windows onto a snowy village of lit houses. Drag to turn the view and use the keys or an on-screen joystick to walk, like a third-person exploration scene.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -120,11 +120,11 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
 <div id="purr" hidden role="status">Meow!</div>
 <div id="about" hidden role="dialog" aria-labelledby="abouttitle"><article>
   <h2 id="abouttitle">Why this tree exists</h2>
-  <p>Sometimes it's nice to stop for a minute and think of someone else. This is a little place to do that, together, from all over the world.</p>
+  <p>Everyone has a view on the world. This Christmas, put yours on the tree: what should change, what should stay, what should come back and what needs protecting. Then read what others wish for. You won't agree with all of it, and that's okay.</p>
   <h3>What we wish for</h3>
-  <p>We wish you a warm seat and someone to share it with. We wish good days grow, and hard days pass gently. We wish no one feels forgotten.</p>
+  <p>We wish for a world where people can say what they hope for, and hear each other out.</p>
   <h3>One tree, all of us</h3>
-  <p>Every light is a wish someone made for somebody else: a friend, a neighbour, a stranger, the whole world. Each one is small. Together they light up the tree.</p>
+  <p>Every light is one person's view of how the world should be. They won't all agree. Together they light up the tree.</p>
   <h3>How it works</h3>
   <p>Write your wish, carry it up the stairs and hang it. It becomes a light. Open other lights to read them, and leave a sock to say "I'm with you."</p>
   <h3>What we believe</h3>
@@ -132,7 +132,8 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
     <li><b>Kindness doesn't need a name.</b> Nobody has to know it was you.</li>
     <li><b>Everyone belongs here.</b> Any country, any language, anyone.</li>
     <li><b>No wish is bigger than another.</b> No rankings, no winners.</li>
-    <li><b>Warmth over likes.</b> A sock is a hand on the shoulder.</li>
+    <li><b>Warmth over likes.</b> A sock says you're with them.</li>
+    <li><b>You don't have to agree.</b> You do have to be decent.</li>
     <li><b>Nothing to sell.</b> No ads, no sponsors.</li>
   </ul>
   <h3>Keeping the tree kind</h3>
@@ -143,8 +144,8 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
 <button id="sound" hidden aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Sound on</span></button>
 <div id="intro"><div class="card">
   <h1>Wish It Forward</h1>
-  <p class="rule">Make a wish, but for someone else.</p>
-  <p>Sometimes it's nice to stop for a minute and think of someone else. This is a little place to do that, together, from all over the world.</p>
+  <p class="rule">How should the world be? Say what you really think.</p>
+  <p>Everyone has a view on the world. This Christmas, put yours on the tree: what should change, what should stay, what should come back and what needs protecting. Then read what others wish for. You won't agree with all of it, and that's okay.</p>
   <p class="tree">Inside is one big tree. Every wish becomes a light on it.</p>
   <button id="enter" disabled>Step inside</button>
   <small id="load">Setting up the room…</small>
@@ -157,24 +158,24 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
 <button id="skip" hidden>Skip the walk</button>
 <div id="write" hidden role="dialog" aria-label="Write a wish">
   <div id="sheet">
-    <h2>Make a wish, but for someone else</h2>
-    <p>For someone you love, a stranger, or the world. Never for yourself. Everyone on the tree can read it.</p>
+    <h2>What do you wish for the world?</h2>
+    <p>Something to change, keep, bring back or protect. Say why, and be kind to those who see it differently. Everyone can read it.</p>
     <form id="letter">
-      <label>To (no names needed)<input id="to" maxlength="60" autocomplete="off"></label>
-      <label>Your wish (two or three sentences is lovely)<textarea id="text" rows="4"></textarea></label>
+      <label>Who needs to hear this?<input id="to" maxlength="60" autocomplete="off"></label>
+      <label>I wish the world…<textarea id="text" rows="4"></textarea></label>
       <label>Your country (optional)<select id="country"><option value="">Rather not say</option></select></label>
       <div id="words">0 / 150 words</div>
       <div id="warn" role="alert"></div>
-      <div class="actions"><button type="submit">Seal and hang it</button><button type="button" id="cancel">Not now</button></div>
+      <div class="actions"><button type="submit">Hang my wish</button><button type="button" id="cancel">Not now</button></div>
     </form>
   </div>
   <svg id="envsvg" hidden viewBox="0 0 200 130" aria-hidden="true"><rect x="2" y="2" width="196" height="126" rx="8" fill="#f6ecd8"/><path d="M2 126L76 62M198 126L124 62" stroke="#c5ab80" stroke-width="2" fill="none"/><path d="M4 4L100 78L196 4" fill="#eaddc0" stroke="#c5ab80" stroke-width="2"/><circle cx="100" cy="76" r="14" fill="#5b3a8c"/></svg>
 </div>
 <div id="note" hidden>
-  <h2 id="notehead"></h2><div id="noteto"></div><p id="notetext"></p><div id="notefrom"></div><div id="notefrom"></div><p id="notesmall"></p>
+  <h2 id="notehead"></h2><div id="noteto"></div><p id="notetext"></p><div id="notefrom"></div><p id="notesmall"></p>
   <div id="socks" aria-live="polite"></div>
   <div class="actions"><button id="sock"></button><button id="another">Another wish</button><button id="prev">Previous</button><button id="next">Next</button><button id="down"></button></div>
-  <p id="sockhint">A sock is a quiet way to say "I'm with you."</p>
+  <p id="sockhint">A sock is a quiet way to say "I'm with you on this."</p>
 </div>
 
 <script type="module">
@@ -1437,20 +1438,16 @@ const SELF=/\b(for (me|myself)|i wish (that )?i|i want|i hope (that )?i|i need|i
 const words=s=>(s.trim().match(/\S+/g)||[]).length;
 // examples shown faintly in the empty letter; they are never sent
 const EXAMPLES=[
-  ['someone eating lunch alone','I hope someone pulls up a chair beside you. May the talk be easy and the laughs come quickly.','a fellow daydreamer'],
-  ['the person who drives the early bus','May your tea stay hot and your road stay clear. I hope somebody says thank you and means it.','a sleepy passenger'],
-  ['my neighbour across the hall','I wish you slow mornings and a kitchen that smells like something good. I hope this week surprises you kindly.','next door'],
-  ['a student far from home','May you find a friend who saves you a seat. I hope the new place starts to feel like yours.','someone who has been there'],
-  ['anyone reading this','I wish you one small, lovely thing today. A warm drink, a good song, a message from someone you miss.','a stranger on your side'],
-  ['every grandparent with stories to tell','May someone ask you for your favourite one. I hope they stay for the whole thing.','a good listener'],
-  ['the night shift','May the hours be gentle and the coffee be strong. I hope your bed is soft when you get to it.','someone who slept well thanks to you'],
-  ['someone starting a new job','I hope somebody shows you where the good mugs are. May your first week end with you feeling glad you came.'],
-  ['the baker who is up before everyone','May your ovens behave and your feet not ache. I hope someone tells you the bread was wonderful.'],
-  ['a tired new parent','I wish you one long nap and a warm meal eaten sitting down. You are doing better than you think.'],
-  ['someone learning something hard','I hope it clicks for you on an ordinary afternoon. May you be proud of every small step on the way.'],
-  ['the person who waters the plants at work','May something you care for bloom when you least expect it. I hope somebody notices how much you do.'],
-  ['a friend I have not called in a while','I hope life has been gentle with you. May we laugh like no time has passed.'],
-  ['whoever needs it today','I wish you a kind message, an easy evening and a really good sleep. Tomorrow can wait until tomorrow.'],
+  ['the people building AI','Slow down on AI until ordinary people get a say in it.'],
+  ['everyone afraid of new technology','Stop fearing AI. I want it curing diseases, and every week we stall costs lives.'],
+  ['leaders of rich countries','Rich countries caused most of the warming and should pay for most of the repair.'],
+  ['whoever writes climate policy','Climate plans that make poor families pay more will fail, and they deserve to.'],
+  ['schools and parents','Bring back phone-free school days. Children deserve to look at each other.'],
+  ['every town','Keep the small shops and public libraries. A screen cannot replace a place to meet.'],
+  ['every neighbourhood','Bring back knocking on the door. We need neighbours more than we need followers.'],
+  ['everyone who votes','Protect a free press, even when it says things your side would rather not hear.'],
+  ['every government','Borders should be far easier to cross for people who want to work and build.'],
+  ['every government','A country that cannot decide who enters cannot look after those already there.'],
 ];
 let example=Math.floor(Math.random()*EXAMPLES.length);
 function showExample(){
@@ -1512,15 +1509,15 @@ $('skip').addEventListener('click',()=>{
 });
 function finish(){
   pos.y=0;task=null;envelope.visible=false;mode='walk';setUI();
-  camYaw=Math.atan2(pos.x-TREE.x,pos.z-TREE.z)+.25;camPitch=.16;camDist=4.8;
+  camYaw=Math.atan2(pos.x-TREE.x,pos.z-TREE.z)+.25;camPitch=.16;camDist=5.8;
   $('hint').textContent='Stay a while: hear Mithu, play with Chofi, pet Yuki, or just walk.';showHint();
 }
 const SOCK='<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M10 3h13v14l-9 9.5c-3 3-8 2.6-9.3-1.200-1-3 0-4.800 2.300-6.800l3-2.700z" fill="#b58be8"/><path d="M10 3h13v6H10z" fill="#fff4e2"/><path d="M10 5h13M10 7h13" stroke="#d9a441" stroke-width=".8"/><path d="M16.500 19.500l-3.600-3.400c-2-2 .7-4.9 2.700-2.800l.9.900.9-.9c2-2.100 4.7.8 2.700 2.800z" fill="#e8668a"/><path d="M5 24c2 .5 4 2.500 4.500 4.700" stroke="#fff4e2" stroke-width="2.4" fill="none"/></svg>';
 let warmPulse=0;
 function sockUI(){
   const n=socksOf(reading.id),given=mySocks.has(reading.id)||(myId&&sockDocs[myId]?.includes(reading.id));
-  $('socks').textContent=n===0?(myWishes.has(reading.id)?'No socks yet.':'Be the first to warm this little light.'):n===1?'1 person is keeping this wish warm.':`${n} people are keeping this wish warm.`;
-  $('sock').innerHTML=SOCK+(given?"<span>You're keeping it warm</span>":'<span>Warm this wish</span>');
+  $('socks').textContent=n===0?(myWishes.has(reading.id)?'No socks yet.':'Be the first to stand with this.'):n===1?'1 person is with this.':`${n} people are with this.`;
+  $('sock').innerHTML=SOCK+(given?"<span>You're with them</span>":"<span>I'm with you on this</span>");
   $('sock').disabled=!!given;
 }
 function showNote(w,mine){
@@ -1529,7 +1526,7 @@ function showNote(w,mine){
   $('noteto').textContent=w.to?`To: ${w.to}`:'';
   $('notefrom').textContent=countryName(w.country);
   $('notetext').textContent=w.text;
-  $('notehead').textContent=mine?'Your wish is a light now':own?(list.length>1?`Your wish ${at+1} of ${list.length}`:'Your wish'):'A wish for someone else';
+  $('notehead').textContent=mine?'Your wish is a light now':own?(list.length>1?`Your wish ${at+1} of ${list.length}`:'Your wish'):'How someone sees it';
   $('notesmall').textContent=mine?'Bookmark this page to find it again.':'';
   $('down').textContent=mine?'Walk back down':'Close';
   $('sock').hidden=$('sockhint').hidden=mine||own;$('socks').hidden=mine;
@@ -1747,9 +1744,9 @@ addEventListener('resize',()=>{
 
 // ---------- controls ----------
 const pos=new THREE.Vector3(0,0,ZF-.9),INTRO_TO=new THREE.Vector3(-.2,0,3.8);
-let face=Math.PI,camYaw=.17,camPitch=.1,camDist=4.8,mode='idle',phase=0,lastSin=0;
+let face=Math.PI,camYaw=.17,camPitch=.1,camDist=5.8,mode='idle',phase=0,lastSin=0;
 const keys=new Set(),joy={x:0,y:0};
-addEventListener('keydown',e=>{if(/BUTTON|INPUT|TEXTAREA/.test(e.target.tagName))return;keys.add(e.code);if(e.code.startsWith('Arrow'))e.preventDefault();});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;keys.add(e.code);if(e.code.startsWith('Arrow'))e.preventDefault();});
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
 
@@ -1830,7 +1827,7 @@ function strokePose(t){
   legs[0].rotation.x=.55*down;legs[1].rotation.x=-1.35*down;
 }
 function stairWalk(go,hurry,dt,t){
-  const before=stairU,v=(hurry?4.6:3)*go;
+  const before=stairU,v=(hurry?5.8:4)*go;
   if(Math.abs(go)>.05)stairU=Math.min(1,stairU+v*dt/(STAIR.turns*TAU*stairAt(stairU).r));
   if(stairU<=0&&go<0){stepOff();return;}
   stairU=Math.max(0,stairU);
@@ -1874,7 +1871,7 @@ function update(dt,t){
   }
   let speed=0;const mag=Math.hypot(mx,mz);
   if(mag>.01){
-    const before=pos.clone(),v=(hurry?4.4:2.4)*Math.min(1,mag)*dt/mag;
+    const before=pos.clone(),v=(hurry?5.6:3.3)*Math.min(1,mag)*dt/mag;
     pos.x+=mx*v;pos.z+=mz*v;
     collide(pos);
     speed=pos.distanceTo(before)/Math.max(dt,1e-4);
@@ -1895,7 +1892,7 @@ function update(dt,t){
   const hit=ray.intersectObjects(camBlockers,true)[0];
   if(hit)c.copy(tgt).addScaledVector(dir,Math.max(.6,hit.distance-.2));
   if(dt===0||hit)camera.position.copy(c);else camera.position.lerp(c,Math.min(1,dt*8));
-  look.set(tgt.x,tgt.y+camDist*.34,tgt.z);camera.lookAt(look);
+  look.set(tgt.x,tgt.y+camDist*.13,tgt.z);camera.lookAt(look);
 }
 function tell(text){$('hint').textContent=text;showHint();}
 let hintTimer=0;
