@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wish It Forward</title>
+<meta name="claude:search" content="A walkable 3D Christmas scene: a small, round figure in a flannel shirt and bobble hat walks into a cozy living room with one giant Christmas tree, writes a wish for someone else, climbs a spiral staircase and hangs it, where it becomes a small light. The room has a stone fireplace with stockings, armchairs, glowing lamps, and tall windows onto a snowy village of lit houses. Drag to turn the view and use the keys or an on-screen joystick to walk, like a third-person exploration scene.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#0b0705;color:#f5ead8;font:16px/1.5 'Nunito',system-ui,sans-serif;overflow:hidden}
+#stage canvas{display:block;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#brand{position:fixed;top:18px;left:20px;font:600 20px/1 'Baloo 2','Nunito',system-ui,sans-serif;opacity:0;transition:opacity 1.5s;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#intro{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(11,7,5,.2),rgba(11,7,5,.88) 72%);transition:opacity 1.2s}
+.card{text-align:center;max-width:34rem;padding:24px}
+h1{font:600 clamp(36px,7vw,60px)/1.05 'Baloo 2','Nunito',system-ui,sans-serif;margin:0 0 14px}
+#intro p.rule{font:600 clamp(20px,3.6vw,26px)/1.25 'Baloo 2','Nunito',system-ui,sans-serif;color:#ffd58a;margin:0 0 10px}
+#intro p{font-size:17px;color:#ead9bd;margin:0 0 28px}
+#intro p:has(+ p.tree){margin-bottom:12px}
+#intro small{display:block;margin-top:18px;font-size:14px;color:#bfa98a}
+button{font:600 17px 'Nunito',system-ui,sans-serif;background:#f2b950;color:#2a1606;border:0;border-radius:999px;padding:14px 34px;min-height:48px;cursor:pointer}
+button:hover{background:#ffcb6b}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#sound{position:fixed;top:10px;right:12px;padding:0 16px;min-height:44px;font-size:14px;background:rgba(20,12,6,.6);color:#f1e3cc;border:1px solid rgba(255,230,200,.25);backdrop-filter:blur(6px);display:flex;gap:8px;align-items:center}
+#sound:hover{background:rgba(40,24,12,.75)}
+#sound svg{width:18px;height:18px}
+#hint{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);text-align:center;background:rgba(20,12,6,.62);backdrop-filter:blur(6px);padding:10px 18px;border-radius:999px;font-size:14px;color:#f1e3cc;transition:opacity 1.2s;pointer-events:none}
+#aboutbtn{position:fixed;top:36px;left:12px;background:none;color:#e9dcf7;font-size:13px;font-weight:400;text-decoration:underline;text-underline-offset:3px;padding:0 8px;min-height:36px;text-shadow:0 1px 6px #000}
+#aboutbtn:hover{background:none;color:#fff}
+#about{position:fixed;inset:0;display:flex;overflow:auto;padding:16px;background:rgba(11,7,18,.74);z-index:3}
+#about article{margin:auto;max-width:520px;background:#f6ecd8;color:#3a2616;border-radius:14px;padding:26px}
+#about h2{font:600 28px/1.15 'Baloo 2','Nunito',system-ui,sans-serif;margin:0 0 8px}
+#about h3{font:600 18px/1.3 'Baloo 2','Nunito',system-ui,sans-serif;margin:18px 0 4px}
+#about p{margin:0}
+#about ul{margin:6px 0 18px;padding-left:20px}
+#about button{background:#5b3a8c;color:#fff4e2;font-size:15px;padding:10px 20px}
+#purr{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:20px;color:#ffd1e1;text-shadow:0 1px 8px #000;pointer-events:none}
+#skip{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(20,12,6,.7);color:#f1e3cc;border:1px solid rgba(255,230,200,.3)}
+#write{position:fixed;inset:0;display:flex;overflow:auto;background:rgba(11,7,5,.72);padding:16px}
+#sheet,#envsvg{margin:auto}
+#envsvg{width:min(320px,70vw);animation:fly 1.3s ease-in forwards}
+@keyframes fly{0%{transform:scale(.9);opacity:0}25%{transform:scale(1) rotate(-3deg);opacity:1}100%{transform:translateY(20vh) scale(.08) rotate(14deg);opacity:0}}
+#sheet{width:100%;max-width:460px;background:#f6ecd8;color:#3a2616;border-radius:6px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.6);transition:transform .8s,opacity .8s}
+#sheet.fold{transform:scaleY(.3) scaleX(.75);opacity:.6}
+#sheet.gonefold{display:none}
+#sheet h2,#note h2{font:600 24px/1.2 'Baloo 2','Nunito',system-ui,sans-serif;margin:0 0 6px}
+#sheet p{margin:0 0 14px;font-size:14px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:12px}
+select{display:block;width:100%;margin-top:4px;font:16px 'Nunito',system-ui,sans-serif;min-height:44px;color:#2a1a0c;background:#fbf4e6;border:1px solid #c5ab80;border-radius:6px;padding:8px}
+::placeholder{color:#8a7558;font-style:italic;opacity:1}
+input,textarea{display:block;width:100%;margin-top:4px;font:400 17px/1.5 'Nunito',system-ui,sans-serif;color:#2a1a0c;background:rgba(255,255,255,.55);border:1px solid #c5ab80;border-radius:6px;padding:10px}
+input:focus-visible,textarea:focus-visible{outline:3px solid #5b3a8c;outline-offset:1px}
+textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1px;background:rgba(255,255,255,.55) repeating-linear-gradient(transparent 0 31px,rgba(120,90,50,.28) 31px 32px);background-attachment:local}
+#words{font-size:13px;color:#6d5538}
+#warn{color:#6b2a9c;font-weight:600;min-height:21px;margin:6px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+#sheet button{background:#5b3a8c;color:#fff4e2}
+#sheet #cancel{background:transparent;color:#3a2616;border:1px solid #a58a62}
+#note{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));max-height:46vh;overflow:auto;background:#f6ecd8;color:#3a2616;border-radius:12px;padding:18px 20px;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+#noteto,#notefrom{font-size:14px;color:#6d5538}
+#notefrom{margin:-4px 0 10px}
+#notetext{font:600 18px/1.45 'Nunito',system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+#notesmall{font-size:13px;color:#6d5538;margin:0 0 10px}
+#note button{font-size:15px;background:#5b3a8c;color:#fff4e2;padding:10px 18px;min-height:44px;display:flex;gap:6px;align-items:center}
+#note #down,#note #another,#note #prev,#note #next{background:transparent;color:#3a2616;border:1px solid #a58a62}
+#note button:disabled{cursor:default;opacity:.7}
+#sockhint{font-size:13px;color:#6d5538;margin:10px 0 0}
+#socks{font-size:14px;color:#6d5538;margin:0 0 8px}
+#joy{position:fixed;left:24px;bottom:90px;width:124px;height:124px;border-radius:50%;background:rgba(255,240,220,.1);border:1px solid rgba(255,240,220,.3);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,230,190,.5)}
+[hidden]{display:none!important}
+.gone{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#intro,#brand,#hint{transition:none}}
+
+/* layout: title and sound on top, one dock below, one nearby action above the dock */
+#sound{width:44px;padding:0;justify-content:center}
+#sound span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#dock{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 20px));display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:stretch;gap:8px;padding:10px 10px 13px;background:#2b1650;border:1px solid #8a69bd;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+#dock[hidden]{display:none}
+#dock button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:6px 4px;border-radius:16px;font:700 13px/1.15 'Nunito',system-ui,sans-serif;white-space:nowrap;transition:transform .08s}
+#dock button:active{transform:translateY(3px)}
+#dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#count,#mine{background:#eadcff;color:#2b1650;box-shadow:0 4px 0 #9b79cf}
+#count:hover,#mine:hover{background:#f5edff}
+#count:active,#mine:active{box-shadow:0 1px 0 #9b79cf}
+#make{background:#f2c75c;color:#2b1650;box-shadow:0 4px 0 #b88a24}
+#make:hover{background:#ffd978}
+#make:active{box-shadow:0 1px 0 #b88a24}
+#dock b{position:absolute;top:-7px;right:-3px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#f2c75c;color:#2b1650;border:2px solid #2b1650;font:700 12px/18px 'Nunito',system-ui,sans-serif}
+#dock b:empty{display:none}
+#friends{gap:8px;flex-wrap:wrap;padding:0 8px;position:fixed;bottom:108px;left:0;right:0;display:flex;justify-content:center;pointer-events:none}
+#friends button{pointer-events:auto;background:#fff1c9;color:#2b1650;font-size:15px;padding:10px 20px;min-height:44px;white-space:nowrap;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#friends button:hover{background:#fff8e2}
+#friends button[hidden]{display:none}
+#joy{bottom:158px}
+#hint{top:104px;bottom:auto;border-radius:16px;width:max-content;max-width:min(420px,calc(100% - 32px))}
+#stairhint{top:104px}
+#purr{bottom:154px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<div id="brand">Wish It Forward</div>
+<button id="aboutbtn" hidden>about this tree</button>
+<nav id="dock" hidden aria-label="Wishes">
+  <button id="count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3z"/><path d="M3 10l9 6 9-6"/></svg><span>Read a wish</span><b></b></button>
+  <button id="make"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg><span>Make a wish</span></button>
+  <button id="mine"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Find my wish</span><b></b></button>
+</nav>
+<div id="friends"><button id="climbdown" hidden>Come down</button><button id="climbup" hidden>Climb the stairs</button><button id="pet" hidden>Pet Yuki</button><button id="hi" hidden>Hear Mithu</button><button id="belly" hidden>Rub Chofi's belly</button></div>
+
+
+<div id="stairhint" hidden>Up or right to climb · down or left to go back · tap a light to read it</div>
+<div id="purr" hidden role="status">Meow!</div>
+<div id="about" hidden role="dialog" aria-labelledby="abouttitle"><article>
+  <h2 id="abouttitle">Why this tree exists</h2>
+  <p>Sometimes it's nice to stop for a minute and think of someone else. This is a little place to do that, together, from all over the world.</p>
+  <h3>What we wish for</h3>
+  <p>We wish you a warm seat and someone to share it with. We wish good days grow, and hard days pass gently. We wish no one feels forgotten.</p>
+  <h3>One tree, all of us</h3>
+  <p>Every light is a wish someone made for somebody else: a friend, a neighbour, a stranger, the whole world. Each one is small. Together they light up the tree.</p>
+  <h3>How it works</h3>
+  <p>Write your wish, carry it up the stairs and hang it. It becomes a light. Open other lights to read them, and leave a sock to say "I'm with you."</p>
+  <h3>What we believe</h3>
+  <ul>
+    <li><b>Kindness doesn't need a name.</b> Nobody has to know it was you.</li>
+    <li><b>Everyone belongs here.</b> Any country, any language, anyone.</li>
+    <li><b>No wish is bigger than another.</b> No rankings, no winners.</li>
+    <li><b>Warmth over likes.</b> A sock is a hand on the shoulder.</li>
+    <li><b>Nothing to sell.</b> No ads, no sponsors.</li>
+  </ul>
+  <h3>Keeping the tree kind</h3>
+  <p>We check the wishes regularly. Anything disrespectful, offensive, abusive, illegal or just gibberish may be removed. If you spot one, please report it.</p>
+  <p>Found a bug? <a href="https://github.com/Parisasuchdev/wish-it-forward/issues/new" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:700">Report a bug</a> on GitHub.</p>
+  <button id="aboutclose">Back to the tree</button>
+</article></div>
+<button id="sound" hidden aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Sound on</span></button>
+<div id="intro"><div class="card">
+  <h1>Wish It Forward</h1>
+  <p class="rule">Make a wish, but for someone else.</p>
+  <p>Sometimes it's nice to stop for a minute and think of someone else. This is a little place to do that, together, from all over the world.</p>
+  <p class="tree">Inside is one big tree. Every wish becomes a light on it.</p>
+  <button id="enter" disabled>Step inside</button>
+  <small id="load">Setting up the room…</small>
+</div></div>
+<div id="hint" class="gone">Drag to look around. Walk with W A S D. Tap a light to read it.</div>
+<div id="joy" hidden><div id="knob"></div></div>
+
+
+
+<button id="skip" hidden>Skip the walk</button>
+<div id="write" hidden role="dialog" aria-label="Write a wish">
+  <div id="sheet">
+    <h2>Make a wish, but for someone else</h2>
+    <p>For someone you love, a stranger, or the world. Never for yourself. Everyone on the tree can read it.</p>
+    <form id="letter">
+      <label>To (no names needed)<input id="to" maxlength="60" autocomplete="off"></label>
+      <label>Your wish (two or three sentences is lovely)<textarea id="text" rows="4"></textarea></label>
+      <label>Your country (optional)<select id="country"><option value="">Rather not say</option></select></label>
+      <div id="words">0 / 150 words</div>
+      <div id="warn" role="alert"></div>
+      <div class="actions"><button type="submit">Seal and hang it</button><button type="button" id="cancel">Not now</button></div>
+    </form>
+  </div>
+  <svg id="envsvg" hidden viewBox="0 0 200 130" aria-hidden="true"><rect x="2" y="2" width="196" height="126" rx="8" fill="#f6ecd8"/><path d="M2 126L76 62M198 126L124 62" stroke="#c5ab80" stroke-width="2" fill="none"/><path d="M4 4L100 78L196 4" fill="#eaddc0" stroke="#c5ab80" stroke-width="2"/><circle cx="100" cy="76" r="14" fill="#5b3a8c"/></svg>
+</div>
+<div id="note" hidden>
+  <h2 id="notehead"></h2><div id="noteto"></div><p id="notetext"></p><div id="notefrom"></div><div id="notefrom"></div><p id="notesmall"></p>
+  <div id="socks" aria-live="polite"></div>
+  <div class="actions"><button id="sock"></button><button id="another">Another wish</button><button id="prev">Previous</button><button id="next">Next</button><button id="down"></button></div>
+  <p id="sockhint">A sock is a quiet way to say "I'm with you."</p>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch=matchMedia('(pointer: coarse)').matches;
+
+let seed=1234567;
+const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const rr=(a,b)=>a+R()*(b-a);
+const TAU=Math.PI*2;
+
+// ---------- renderer ----------
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}
+catch(e){$('load').textContent='This scene needs WebGL, which this browser has turned off.';throw e;}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
+$('stage').appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0b0705);
+scene.fog=new THREE.Fog(0x1a0f08,80,200);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.05,600);
+
+// ---------- canvas textures ----------
+function cv(w,h,draw){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  draw(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
+}
+const rep=(t,x,y)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(x,y);return t;};
+function flake(g,x,y,r,col,lw){
+  g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.beginPath();
+  for(let k=0;k<6;k++){
+    const a=k*Math.PI/3,cx=Math.cos(a),sy=Math.sin(a);
+    g.moveTo(x,y);g.lineTo(x+cx*r,y+sy*r);
+    const bx=x+cx*r*.58,by=y+sy*r*.58;
+    for(const s of[-1,1]){const b=a+s*.65;g.moveTo(bx,by);g.lineTo(bx+Math.cos(b)*r*.32,by+Math.sin(b)*r*.32);}
+  }
+  g.stroke();
+}
+
+const woodTex=rep(cv(1024,1024,(g,w,h)=>{
+  const rows=8,ph=h/rows;
+  for(let r=0;r<rows;r++){
+    let x=-R()*300;
+    while(x<w){
+      const pw=rr(260,520),l=rr(22,33),hue=rr(28,36);
+      g.fillStyle=`hsl(${hue},40%,${l}%)`;g.fillRect(x,r*ph,pw,ph);
+      for(let i=0;i<16;i++){
+        g.strokeStyle=`hsla(${hue},50%,${l-8}%,.35)`;g.lineWidth=rr(.5,2);g.beginPath();
+        const y=r*ph+rr(4,ph-4);g.moveTo(x,y);
+        g.bezierCurveTo(x+pw*.3,y+rr(-6,6),x+pw*.6,y+rr(-6,6),x+pw,y+rr(-4,4));g.stroke();
+      }
+      g.fillStyle='rgba(0,0,0,.55)';g.fillRect(x,r*ph,3,ph);x+=pw;
+    }
+    g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,r*ph,w,3);
+  }
+}),6,11);
+
+const stoneTex=rep(cv(1024,1024,(g,w,h)=>{
+  g.fillStyle='#3a2c20';g.fillRect(0,0,w,h);
+  let y=0;
+  while(y<h){
+    const sh=rr(56,96);let x=-rr(0,80);
+    while(x<w){
+      const sw=rr(90,180),l=rr(36,60),hue=rr(24,36),s=rr(14,30);
+      g.fillStyle=`hsl(${hue},${s}%,${l}%)`;g.beginPath();g.roundRect(x+5,y+5,sw-10,sh-10,16);g.fill();
+      for(let i=0;i<40;i++){g.fillStyle=`hsla(${hue},${s}%,${l+rr(-14,10)}%,.5)`;g.fillRect(x+rr(8,sw-14),y+rr(8,sh-14),rr(2,9),rr(2,6));}
+      x+=sw;
+    }
+    y+=sh;
+  }
+}),1.5,4);
+
+const plasterTex=rep(cv(512,512,(g,w,h)=>{
+  g.fillStyle='#d6bd98';g.fillRect(0,0,w,h);
+  for(let i=0;i<5000;i++){g.fillStyle=`rgba(${R()<.5?'255,240,220':'110,80,50'},${rr(.02,.06)})`;g.fillRect(rr(0,w),rr(0,h),rr(1,7),rr(1,7));}
+}),4,3);
+
+const skyTex=cv(2048,512,(g,w,h)=>{
+  const gr=g.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0,'#050d22');gr.addColorStop(.6,'#15336a');gr.addColorStop(.88,'#3f63a0');gr.addColorStop(1,'#6a88bb');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<500;i++){g.fillStyle=`rgba(255,255,255,${rr(.2,.85)})`;g.fillRect(rr(0,w),rr(0,h*.6),1.5,1.5);}
+  g.fillStyle='#8ea6cc';g.beginPath();g.moveTo(0,h);
+  for(let x=0;x<=w;x+=24)g.lineTo(x,h*.8+Math.sin(x*.003)*26+Math.sin(x*.011)*9);
+  g.lineTo(w,h);g.fill();
+  for(let i=0;i<140;i++){
+    const x=rr(0,w),s=rr(10,26),b=h*.86+rr(-6,10);
+    g.fillStyle=`hsl(215,30%,${rr(22,32)}%)`;g.beginPath();g.moveTo(x,b-s*2);g.lineTo(x-s*.7,b);g.lineTo(x+s*.7,b);g.fill();
+  }
+  for(let i=0;i<60;i++){g.fillStyle='rgba(255,196,110,.9)';g.fillRect(rr(0,w),h*.84+rr(0,24),2,2);}
+});
+
+const curtainTex=cv(256,64,(g,w,h)=>{
+  for(let x=0;x<w;x++){const v=.5+.5*Math.sin(x/w*TAU*3);g.fillStyle=`hsl(272,48%,${15+v*24}%)`;g.fillRect(x,0,1,h);}
+});
+const flameTex=cv(128,256,(g,w,h)=>{
+  const gr=g.createRadialGradient(w/2,h*.72,3,w/2,h*.6,h*.55);
+  gr.addColorStop(0,'rgba(255,250,215,1)');gr.addColorStop(.22,'rgba(255,190,80,.9)');
+  gr.addColorStop(.6,'rgba(255,90,20,.3)');gr.addColorStop(1,'rgba(120,20,0,0)');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+});
+const dotTex=cv(64,64,(g,w)=>{
+  const gr=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle=gr;g.fillRect(0,0,w,w);
+});
+const hearthTex=cv(64,256,(g,w,h)=>{
+  const gr=g.createLinearGradient(0,0,0,h);
+  gr.addColorStop(0,'#070302');gr.addColorStop(.55,'#1a0702');gr.addColorStop(1,'#8a3208');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+});
+const skirtTex=cv(1024,1024,(g,w)=>{
+  const c=w/2;
+  g.fillStyle='#e7dfd2';g.beginPath();g.arc(c,c,c-2,0,TAU);g.fill();
+  for(let i=0;i<9000;i++){const a=R()*TAU,r=Math.sqrt(R())*c*.97;g.fillStyle=`rgba(255,255,255,${rr(.1,.45)})`;g.beginPath();g.arc(c+Math.cos(a)*r,c+Math.sin(a)*r,rr(1,3.5),0,TAU);g.fill();}
+  g.strokeStyle='#5b3391';g.lineWidth=c*.13;g.beginPath();g.arc(c,c,c*.86,0,TAU);g.stroke();
+  for(let k=0;k<44;k++){const a=k/44*TAU;flake(g,c+Math.cos(a)*c*.86,c+Math.sin(a)*c*.86,c*.04,'#f4ecdf',3);}
+});
+const rugTex=cv(512,768,(g,w,h)=>{
+  g.fillStyle='#4a2872';g.fillRect(0,0,w,h);
+  g.strokeStyle='#e9dcc4';g.lineWidth=14;g.strokeRect(30,30,w-60,h-60);
+  g.lineWidth=4;g.strokeRect(58,58,w-116,h-116);
+  for(let i=0;i<3;i++)flake(g,w/2,h*(.28+i*.22),70,'#e9dcc4',8);
+});
+// gift wrap in mixed colours
+const wrap=(bg,fg,style)=>cv(512,512,(g,w,h)=>{
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  if(style==='flakes')for(let i=0;i<4;i++)for(let j=0;j<4;j++)flake(g,64+i*128+(j%2)*64,64+j*128,32,fg,6);
+  if(style==='stripes'){g.strokeStyle=fg;g.lineWidth=28;for(let i=-w;i<w*2;i+=96){g.beginPath();g.moveTo(i,0);g.lineTo(i+h,h);g.stroke();}}
+  if(style==='dots'){g.fillStyle=fg;for(let i=0;i<6;i++)for(let j=0;j<6;j++){g.beginPath();g.arc(43+i*86+(j%2)*43,43+j*86,17,0,TAU);g.fill();}}
+});
+const papers=[wrap('#6a3d9a','#f6efe4','flakes'),wrap('#1f7a78','#f3e3b0','dots'),wrap('#d99a26','#fff3da','stripes'),
+  wrap('#2f5fa8','#e8f0ff','flakes'),wrap('#d7789f','#fff0f4','dots'),wrap('#efe5d3','#6a3d9a','stripes'),wrap('#4f8a4b','#f1ecd2','stripes')];
+const cushion=wrap('#6a3d9a','#f6efe4','flakes'),creamPaper=wrap('#efe5d3','#6a3d9a','flakes');
+const knitPurple=rep(cushion.clone(),.5,.5),knitCream=rep(creamPaper.clone(),.5,.5);
+knitPurple.needsUpdate=knitCream.needsUpdate=true;
+const flannelTex=rep(cv(256,256,(g,w,h)=>{
+  g.fillStyle='#6b45a3';g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(20,10,35,.5)';
+  for(let i=0;i<w;i+=128){g.fillRect(i+20,0,44,h);g.fillRect(0,i+20,w,44);}
+  g.fillStyle='rgba(20,10,35,.32)';
+  for(let i=0;i<w;i+=128){g.fillRect(i+84,0,10,h);g.fillRect(0,i+84,w,10);}
+  g.fillStyle='rgba(245,225,195,.35)';
+  for(let i=0;i<w;i+=128){g.fillRect(i+100,0,3,h);g.fillRect(0,i+100,w,3);}
+}),2,2);
+
+// ---------- materials ----------
+const M={
+  wood:new THREE.MeshStandardMaterial({map:woodTex,roughness:.7}),
+  stone:new THREE.MeshStandardMaterial({map:stoneTex,roughness:.95}),
+  plaster:new THREE.MeshStandardMaterial({map:plasterTex,roughness:.95}),
+  trim:new THREE.MeshStandardMaterial({color:0xe6dac4,roughness:.7}),
+  darkWood:new THREE.MeshStandardMaterial({color:0x2e1a0e,roughness:.7}),
+  mantel:new THREE.MeshStandardMaterial({color:0x4a2a16,roughness:.55}),
+  curtain:new THREE.MeshStandardMaterial({map:curtainTex,roughness:.9,side:THREE.DoubleSide}),
+  gold:new THREE.MeshStandardMaterial({color:0xd9a441,roughness:.3,metalness:.75}),
+  purple:new THREE.MeshStandardMaterial({color:0x7b3fb5,roughness:.45,emissive:0x1d0a30}),
+  cream:new THREE.MeshStandardMaterial({color:0xf1e8d6,roughness:.8}),
+  fabric:new THREE.MeshStandardMaterial({color:0xe3d5c0,roughness:1}),
+  hearth:new THREE.MeshBasicMaterial({map:hearthTex}),
+  shade:new THREE.MeshStandardMaterial({color:0xf3e2c2,emissive:0xffb35a,emissiveIntensity:.8,roughness:.9,side:THREE.DoubleSide}),
+  bulb:new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,1.6,.9)}),
+};
+const ribbons=[M.gold,M.purple,M.cream,new THREE.MeshStandardMaterial({color:0x23908c,roughness:.45})];
+function box(w,h,d,mat,x,y,z,parent=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);parent.add(m);return m;}
+function mesh(geo,mat,x,y,z,parent=scene){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);parent.add(m);return m;}
+const TM=new THREE.Matrix4();
+
+// obstacles the walker goes around: circles {x,z,r}
+const blocks=[];
+
+// ---------- room, human sized: x -10..10, z -13..9. Only the tree is giant. ----------
+const RW=10,ZB=-13,ZF=9,RH=18,ZM=(ZB+ZF)/2,RD=ZF-ZB;
+const floorTex=woodTex.clone();floorTex.repeat.set(4,4.4);floorTex.needsUpdate=true;
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(RW*2,RD),new THREE.MeshStandardMaterial({map:floorTex,roughness:.7}));
+floor.rotation.x=-Math.PI/2;floor.position.set(0,0,ZM);scene.add(floor);
+box(RW*2,.5,RD,M.darkWood,0,RH+.25,ZM);
+for(let z=ZB+3;z<ZF;z+=4.5)box(RW*2,.45,.45,M.darkWood,0,RH-.2,z);
+stoneTex.repeat.set(1,6);plasterTex.repeat.set(1,1);
+
+// walls: tall arched windows from the floor to near the roof
+const wallTex=plasterTex.clone();wallTex.repeat.set(.18,.18);wallTex.needsUpdate=true;
+const wallM=new THREE.MeshStandardMaterial({map:wallTex,color:0x8a7fc4,roughness:.95,emissive:0x140c2a});
+const frameM=new THREE.MeshStandardMaterial({color:0xf1e2c6,roughness:.55,emissive:0x33240f});
+const velvet=new THREE.MeshStandardMaterial({map:curtainTex,roughness:.85,side:THREE.DoubleSide,emissive:0x140822});
+const SILL=.25,CROWN=14.2,arches=[];
+function archPath(p,c,hw){
+  const y1=CROWN-hw;
+  p.moveTo(c-hw,SILL);p.lineTo(c-hw,y1);p.absarc(c,y1,hw,Math.PI,0,true);p.lineTo(c+hw,SILL);p.lineTo(c-hw,SILL);
+  return p;
+}
+// velvet with a woven gold pattern and hem
+const drapeTex=cv(512,1024,(g,w,h)=>{
+  for(let x=0;x<w;x++){const v=.5+.5*Math.sin(x/w*TAU*5);g.fillStyle=`hsl(272,50%,${17+v*20}%)`;g.fillRect(x,0,1,h);}
+  g.globalAlpha=.55;
+  for(let j=0;j<16;j++)for(let i=0;i<5;i++)flake(g,i*104+(j%2)*52+30,j*62+30,9,'#e8c877',2);
+  g.globalAlpha=1;
+  g.fillStyle='#d9b25a';g.fillRect(0,h-92,w,10);g.fillRect(0,h-54,w,26);
+  g.fillStyle='#4a2275';for(let x=10;x<w;x+=34){g.beginPath();g.arc(x,h-41,7,0,TAU);g.fill();}
+});
+const drapeM=new THREE.MeshStandardMaterial({map:drapeTex,roughness:.85,side:THREE.DoubleSide,emissive:0x12061e});
+function tassel(x,y,z,g){
+  mesh(new THREE.CylinderGeometry(.012,.012,.3,5),M.gold,x,y-.15,z,g);
+  mesh(new THREE.SphereGeometry(.065,10,8),M.gold,x,y-.32,z,g);
+  mesh(new THREE.CylinderGeometry(.05,.11,.26,10,1,true),M.gold,x,y-.48,z,g);
+}
+function curtain(g,x,side){
+  // pleated drape, gathered by a tie-back
+  const top=11.4,geo=new THREE.PlaneGeometry(1,1,40,60),a=geo.attributes.position;
+  const ease2=t=>t*t*(3-2*t);
+  for(let i=0;i<a.count;i++){
+    const u=a.getX(i)+.5,v=a.getY(i)+.5,y=v*top+.03;
+    const width=y>2.5?.38+.75*ease2(Math.min(1,(y-2.5)/8)):.38+.5*ease2((2.5-y)/2.5);
+    const fold=Math.sin(u*TAU*4.5)*(.06+.05*Math.min(1,Math.abs(y-2.5)/3));
+    a.setXYZ(i,x+side*(-.3+u*width),y,.62+fold);
+  }
+  geo.computeVertexNormals();
+  mesh(geo,drapeM,0,0,0,g);
+  box(.56,.16,.36,M.gold,x+side*-.1,2.5,.66,g);
+  tassel(x+side*.12,2.5,.9,g);
+}
+function valance(g,c,hw){
+  // a scalloped swag with a gold fringe across the top of each window
+  const y=11.45,W=hw*2+.5,n=hw>1.5?3:2,s=new THREE.Shape(),edge=[];
+  s.moveTo(c-W/2,y);s.lineTo(c+W/2,y);s.lineTo(c+W/2,y-.45);
+  for(let i=n;i>0;i--){
+    const x1=c-W/2+W*i/n,x0=c-W/2+W*(i-1)/n,mx=(x0+x1)/2;
+    s.quadraticCurveTo(mx,y-1.45,x0,y-.45);
+    for(let k=0;k<=14;k++){const t=k/14;edge.push([(1-t)**2*x1+2*(1-t)*t*mx+t*t*x0,(1-t)**2*(y-.45)+2*(1-t)*t*(y-1.45)+t*t*(y-.45)]);}
+  }
+  s.closePath();
+  mesh(new THREE.ExtrudeGeometry(s,{depth:.08,bevelEnabled:true,bevelThickness:.06,bevelSize:.03,curveSegments:20}),velvet,0,0,.72,g);
+  for(const [x,ey] of edge)mesh(new THREE.ConeGeometry(.035,.2,5),M.gold,x,ey-.1,.82,g);
+  for(let i=0;i<=n;i++)tassel(c-W/2+W*i/n,y-.45,.88,g);
+  for(const k of[-1,1])mesh(new THREE.SphereGeometry(.13,12,10),M.gold,c+k*(hw+.6),y,.66,g);
+}
+function wall(axis,len,wins,door){
+  const g=new THREE.Group();scene.add(g);
+  // local x runs along the wall, z points into the room
+  if(axis==='b')g.position.set(0,0,ZB-.4);
+  if(axis==='f'){g.position.set(0,0,ZF+.4);g.rotation.y=Math.PI;}
+  if(axis==='r'){g.position.set(RW+.4,0,ZM);g.rotation.y=-Math.PI/2;}
+  if(axis==='l'){g.position.set(-RW-.4,0,ZM);g.rotation.y=Math.PI/2;}
+  const sh=new THREE.Shape();
+  sh.moveTo(-len/2,0);sh.lineTo(len/2,0);sh.lineTo(len/2,RH);sh.lineTo(-len/2,RH);sh.closePath();
+  for(const [c,hw] of wins)sh.holes.push(archPath(new THREE.Path(),c,hw));
+  if(door){const d=new THREE.Path();d.moveTo(-.75,.01);d.lineTo(-.75,2.4);d.lineTo(.75,2.4);d.lineTo(.75,.01);d.closePath();sh.holes.push(d);}
+  mesh(new THREE.ExtrudeGeometry(sh,{depth:.4,bevelEnabled:false,curveSegments:32}),wallM,0,0,0,g);
+  g.updateMatrixWorld(true);
+  for(const [c,hw] of wins){
+    const y1=CROWN-hw;
+    const outline=[];
+    outline.push(new THREE.Vector3(c-hw,SILL,.42));
+    for(let i=0;i<=24;i++){const a=Math.PI-i/24*Math.PI;outline.push(new THREE.Vector3(c+Math.cos(a)*hw,y1+Math.sin(a)*hw,.42));}
+    outline.push(new THREE.Vector3(c+hw,SILL,.42));
+    const path=new THREE.CurvePath();
+    for(let i=1;i<outline.length;i++)path.add(new THREE.LineCurve3(outline[i-1],outline[i]));
+    mesh(new THREE.TubeGeometry(path,200,.14,8),frameM,0,0,0,g);
+    // slim panes
+    for(const k of[-1/3,1/3]){const x=c+k*hw,h=y1+Math.sqrt(1-k*k)*hw-SILL;box(.07,h,.07,frameM,x,SILL+h/2,.25,g);}
+    for(let y=2.7;y<=y1+.01;y+=(y1-2.7)/4)box(hw*2,.07,.07,frameM,c,y,.25,g);
+    mesh(new THREE.TorusGeometry(hw*.55,.04,6,32,Math.PI),frameM,c,y1,.25,g);
+    box(hw*2+.3,.22,.6,M.mantel,c,SILL-.11,.45,g);
+    curtain(g,c-hw,1);curtain(g,c+hw,-1);
+    box(hw*2+1.2,.09,.09,M.gold,c,11.45,.66,g);valance(g,c,hw);
+    arches.push(outline.slice(1,-1).map(v=>g.localToWorld(v.clone().setZ(.55).setY(v.y+.28))));
+  }
+}
+wall('r',RD,[[-8.4,2.1],[-2.8,2.1],[2.8,2.1],[8.4,2.1]]);
+wall('l',RD,[[-8.4,2.1],[-2.8,2.1],[2.8,2.1],[8.4,2.1]]);
+wall('b',RW*2,[[-8.6,1.1],[-1.25,2],[3.8,2.4],[8.4,1.3]]);
+wall('f',RW*2,[[-6,2.6],[6,2.6]],true);
+
+// a normal front door at x=0
+box(1.5,2.4,.1,M.mantel,0,1.2,ZF+.05);
+for(const y of[.65,1.72])box(1.1,.8,.05,M.darkWood,0,y,ZF-.01);
+mesh(new THREE.SphereGeometry(.06,10,8),M.gold,.55,1.15,ZF-.07);
+for(const s of[-1,1])box(.14,2.55,.14,M.trim,s*.82,1.27,ZF-.03);
+box(1.8,.16,.14,M.trim,0,2.52,ZF-.03);
+
+// ---------- outside: a snowy village with lit windows ----------
+const OUT={fog:false};
+const sky=(x,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(260,80),new THREE.MeshBasicMaterial({map:skyTex,...OUT}));m.position.set(x,27,z);m.rotation.y=ry;scene.add(m);};
+sky(80,-10,-Math.PI/2);sky(-80,-10,Math.PI/2);sky(0,-90,0);sky(0,80,Math.PI);
+{const g=new THREE.Mesh(new THREE.PlaneGeometry(300,300),new THREE.MeshBasicMaterial({color:0x8ea4c8,...OUT}));g.rotation.x=-Math.PI/2;g.position.set(0,-.03,-10);scene.add(g);}
+const basic=(o)=>new THREE.MeshBasicMaterial({...o,...OUT});
+const siding=(base,line,brick)=>basic({map:rep(cv(256,256,(g,w,h)=>{
+  g.fillStyle=base;g.fillRect(0,0,w,h);
+  for(let y=0,r=0;y<h;y+=brick?16:22,r++){
+    g.fillStyle=line;g.fillRect(0,y,w,3);
+    if(brick)for(let x=(r%2)*18;x<w;x+=36)g.fillRect(x,y,3,16);
+    for(let i=0;i<14;i++){g.fillStyle=`rgba(${R()<.5?'255,225,190':'0,0,0'},${rr(.04,.12)})`;g.fillRect(rr(0,w),y+3,rr(10,34),brick?12:18);}
+  }
+}),2,2)});
+const winTex=(warm)=>cv(128,160,(g,w,h)=>{
+  const gr=g.createRadialGradient(w/2,h*.7,5,w/2,h/2,h*.7);
+  gr.addColorStop(0,warm?'#fff0b8':'#d9a860');gr.addColorStop(1,warm?'#f0a23c':'#7a4a20');
+  g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(110,50,120,.75)';
+  for(const s of[0,1]){g.beginPath();g.moveTo(s*w,0);g.lineTo(w/2+(s?14:-14),0);g.quadraticCurveTo(s?w-18:18,h*.45,s*w,h*.75);g.fill();}
+  g.fillStyle='rgba(60,30,15,.6)';
+  if(R()<.5){g.beginPath();g.arc(w*.5,h*.72,13,0,TAU);g.fill();g.fillRect(w*.5-18,h*.8,36,40);}
+  else{g.beginPath();g.moveTo(w*.64,h*.5);g.lineTo(w*.5,h);g.lineTo(w*.8,h);g.fill();}
+  g.fillStyle='#4a2c1a';g.fillRect(w/2-4,0,8,h);g.fillRect(0,h*.42,w,7);
+});
+const V={
+  walls:[siding('#6e4438','#3c241e',true),siding('#4d5e78','#2c384c'),siding('#77604a','#46382b'),siding('#5a4a6e','#342a42'),siding('#47655e','#2a3d39'),siding('#80584a','#4a3028',true)],
+  snow:basic({color:0xe6eefb}),shade:basic({color:0xaebcda}),eave:basic({color:0x4c566e}),
+  trim:basic({color:0xd8cdb8}),wood:basic({color:0x3a261c}),stone:siding('#66605e','#3b3736',true),
+  shutter:basic({color:0x2e4a44}),shutter2:basic({color:0x5a3b66}),
+  win:basic({map:winTex(true),color:new THREE.Color(1.55,1.35,1.1)}),
+  winDim:basic({map:winTex(false),color:new THREE.Color(1.1,1,.9)}),
+  green:basic({color:0x24452f}),purple:basic({color:0x8b55c4}),
+  smoke:new THREE.MeshBasicMaterial({map:dotTex,transparent:true,opacity:.28,depthWrite:false,color:0xcfd8ee,side:THREE.DoubleSide,fog:false}),
+  glow:basic({color:new THREE.Color(2.6,1.8,.8)}),dark:basic({color:0x1c2030}),carrot:basic({color:0xe08a30}),
+};
+// everything outside is merged by material, so detail stays cheap
+const bins=new Map(),HM=new THREE.Matrix4(),TMP=new THREE.Object3D();
+function put(geo,mat,x,y,z,rx=0,ry=0,rz=0){
+  TMP.position.set(x,y,z);TMP.rotation.set(rx,ry,rz);TMP.updateMatrix();
+  const g=(geo.index?geo.toNonIndexed():geo);
+  g.applyMatrix4(TMP.matrix).applyMatrix4(HM);
+  if(!bins.has(mat))bins.set(mat,[]);
+  bins.get(mat).push(g);
+}
+const B=(w,h,d,m,x,y,z,rx,ry,rz)=>put(new THREE.BoxGeometry(w,h,d),m,x,y,z,rx,ry,rz);
+const fairy=[];
+const COLS=[[1.7,.8,2.6],[2.6,1.9,.5],[.6,1.6,2.6],[.6,2.4,.8]];
+function windowAt(x,y,z,ry,wd,ht,lit,shut){
+  const c=Math.cos(ry),s=Math.sin(ry),at=(dx,dy,dz)=>[x+c*dx+s*dz,y+dy,z-s*dx+c*dz];
+  put(new THREE.PlaneGeometry(wd,ht),lit,...at(0,0,.03),0,ry);
+  for(const k of[-1,1]){
+    B(.09,ht+.18,.1,V.trim,...at(k*(wd/2+.04),0,.05),0,ry);
+    B(wd+.18,.09,.1,V.trim,...at(0,k*(ht/2+.04),.05),0,ry);
+    if(shut){B(wd*.4,ht+.1,.07,shut,...at(k*(wd/2+wd*.24+.08),0,.05),0,ry);for(let i=-2;i<=2;i++)B(wd*.34,.04,.03,V.wood,...at(k*(wd/2+wd*.24+.08),i*ht/6,.09),0,ry);}
+  }
+  B(wd+.34,.1,.22,V.wood,...at(0,-ht/2-.13,.1),0,ry);
+  B(wd+.3,.09,.24,V.snow,...at(0,-ht/2-.04,.11),0,ry);
+}
+function house(x,z,ry){
+  const w=rr(5,8),d=rr(4,6),h=rr(3.2,5.4),rise=w*rr(.36,.5);
+  TMP.position.set(x,0,z);TMP.rotation.set(0,ry,0);TMP.updateMatrix();HM.copy(TMP.matrix);
+  const wall=V.walls[Math.floor(R()*V.walls.length)],shut=R()<.5?V.shutter:V.shutter2;
+  B(w,h,d,wall,0,h/2,0);
+  B(w+.2,.5,d+.2,V.stone,0,.25,0);
+  for(const sx of[-1,1])for(const sz of[-1,1])B(.16,h,.16,V.trim,sx*w/2,h/2,sz*d/2);
+  // gable, then two thick roof slopes heaped with snow
+  const gable=new THREE.Shape();gable.moveTo(-w/2,0);gable.lineTo(0,rise);gable.lineTo(w/2,0);gable.closePath();
+  put(new THREE.ExtrudeGeometry(gable,{depth:d,bevelEnabled:false}),wall,0,h,-d/2);
+  const len=Math.hypot(w/2,rise)+.55,ang=Math.atan2(rise,w/2);
+  for(const s of[-1,1]){
+    const mx=s*(w/4+.22*Math.cos(ang)),my=h+rise/2-.22*Math.sin(ang);
+    B(len,.14,d+.9,V.eave,mx,my+.06,0,0,0,-s*ang);
+    B(len,.26,d+.8,s<0?V.snow:V.shade,mx,my+.26,0,0,0,-s*ang);
+    put(new THREE.CylinderGeometry(.2,.2,d+.8,8),V.snow,s*(w/2+.45*Math.cos(ang)),h-.45*Math.sin(ang)+.25,0,Math.PI/2);
+    for(let i=0;i<14;i++)put(new THREE.ConeGeometry(.035,rr(.12,.42),5),V.shade,s*(w/2+.45),h-.45*Math.sin(ang)-.02,rr(-d/2,d/2),Math.PI);
+  }
+  put(new THREE.CylinderGeometry(.2,.2,d+.9,8),V.snow,0,h+rise+.32,0,Math.PI/2);
+  // round attic window
+  put(new THREE.CircleGeometry(.34,20),V.win,0,h+rise*.4,d/2+.03);
+  put(new THREE.TorusGeometry(.36,.06,6,24),V.trim,0,h+rise*.4,d/2+.05);
+  // chimney with a little smoke
+  const cx=(R()<.5?-1:1)*w/4,cz=rr(-d/4,d/4),ch=h+rise*.75+.5;
+  B(.6,1.3,.6,V.stone,cx,ch,cz);B(.74,.14,.74,V.snow,cx,ch+.72,cz);
+  for(let i=0;i<5;i++)put(new THREE.PlaneGeometry(.7+i*.3,.7+i*.3),V.smoke,cx+i*.22,ch+1.2+i*.62,cz);
+  // door with a porch roof, a wreath and a lantern
+  const dx=rr(-w*.12,w*.12);
+  B(1,1.9,.12,V.wood,dx,1.45,d/2+.05);B(1.2,.1,.16,V.trim,dx,2.45,d/2+.07);
+  put(new THREE.TorusGeometry(.22,.07,6,18),V.green,dx,1.85,d/2+.15);
+  put(new THREE.SphereGeometry(.06,6,5),V.purple,dx,1.63,d/2+.2);
+  B(1.9,.12,.9,V.snow,dx,2.72,d/2+.45,.22);
+  for(const s of[-1,1])B(.09,2.2,.09,V.trim,dx+s*.85,1.6,d/2+.82);
+  B(1.8,.24,.9,V.stone,dx,.5,d/2+.45);
+  put(new THREE.SphereGeometry(.11,8,6),V.glow,dx+.68,2.05,d/2+.14);
+  const n=Math.max(2,Math.round(w/2.3));
+  for(let i=0;i<n;i++){
+    const wx=-w/2+(i+.5)*w/n;
+    windowAt(wx,h*.74,d/2,0,.72,.92,R()<.85?V.win:V.winDim,shut);
+    if(Math.abs(wx-dx)>1.35)windowAt(wx,h*.31,d/2,0,.72,.92,R()<.7?V.win:V.winDim,null);
+  }
+  for(const s of[-1,1])for(const k of[-d/4,d/4])windowAt(s*w/2,h*.55,k,s*Math.PI/2,.7,.9,R()<.7?V.win:V.winDim,null);
+  // picket fence, drifts, and now and then a snowman
+  for(let fx=-w/2-1;fx<=w/2+1;fx+=.42){
+    if(Math.abs(fx-dx)<.9)continue;
+    B(.1,.75,.07,V.wood,fx,.38,d/2+2.3);B(.13,.09,.1,V.snow,fx,.78,d/2+2.3);
+  }
+  for(let i=0;i<7;i++){const r=rr(.5,1.1);put(new THREE.SphereGeometry(r,10,6).scale(1.5,.35,1),V.snow,rr(-w/2-1,w/2+1),.02,d/2+rr(.2,1.8));}
+  if(R()<.3){
+    const sx=dx+(R()<.5?-1:1)*rr(1.6,2.2),sz=d/2+1.4;
+    [[.45,.4],[.32,1.02],[.23,1.48]].forEach(([r,y])=>put(new THREE.SphereGeometry(r,12,10),V.snow,sx,y,sz));
+    put(new THREE.ConeGeometry(.05,.24,6),V.carrot,sx,1.48,sz+.3,Math.PI/2);
+    for(const k of[-1,1])put(new THREE.SphereGeometry(.028,5,4),V.dark,sx+k*.08,1.56,sz+.21);
+    put(new THREE.TorusGeometry(.2,.06,6,16),V.purple,sx,1.27,sz,Math.PI/2);
+  }
+  TMP.position.set(x,0,z);TMP.rotation.set(0,ry,0);TMP.updateMatrix();HM.copy(TMP.matrix);
+  for(let i=0;i<=16;i++){
+    const t=i/16;
+    fairy.push({p:new THREE.Vector3(-w/2-.3+t*(w+.6),h-.25-Math.sin(t*Math.PI*4)**2*.2,d/2+.5).applyMatrix4(HM),c:COLS[i%4]});
+  }
+}
+const placed=[];
+function row(n,xa,xb,za,zb,ry){
+  for(let i=0,t=0;i<n&&t<300;t++){
+    const x=rr(xa,xb),z=rr(za,zb);
+    if(placed.some(q=>Math.hypot(q.x-x,q.z-z)<9))continue;
+    placed.push({x,z});house(x,z,ry+rr(-.3,.3));i++;
+  }
+}
+row(6,16,26,-28,18,-Math.PI/2);row(8,29,55,-45,30,-Math.PI/2);
+row(6,-26,-16,-28,16,Math.PI/2);row(7,-55,-29,-45,30,Math.PI/2);
+row(5,-18,18,-32,-24,0);row(7,-35,35,-62,-36,0);
+row(4,-18,18,21,30,Math.PI);row(6,-35,35,34,55,Math.PI);
+// street lamps between the windows and the houses
+HM.identity();
+for(const [x,z] of[[13,-9],[13,4],[-13,-9],[-13,4],[-5,-18],[8,-18],[-7,15],[7,15]]){
+  put(new THREE.CylinderGeometry(.06,.1,3.2,8),V.dark,x,1.6,z);
+  B(.34,.42,.34,V.glow,x,3.4,z);
+  put(new THREE.ConeGeometry(.34,.24,4),V.dark,x,3.74,z,0,Math.PI/4);
+  put(new THREE.ConeGeometry(.24,.13,4),V.snow,x,3.9,z,0,Math.PI/4);
+}
+for(const [mat,list] of bins)scene.add(new THREE.Mesh(mergeGeometries(list),mat));
+{
+  const fm=new THREE.InstancedMesh(new THREE.SphereGeometry(.08,6,4),new THREE.MeshBasicMaterial({...OUT}),fairy.length);
+  const q=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1);
+  fairy.forEach((f,i)=>{TM.compose(f.p,q,one);fm.setMatrixAt(i,TM);fm.setColorAt(i,new THREE.Color(...f.c));});
+  scene.add(fm);
+}
+{
+  const parts=[];
+  const tint=(geo,hex)=>{const c=new THREE.Color(hex),g=geo.toNonIndexed(),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(a,i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));return g;};
+  const ragged=(r,h,y,hex)=>{
+    const g=new THREE.ConeGeometry(r,h,16,1,true),a=g.attributes.position;
+    for(let i=0;i<a.count;i++)if(a.getY(i)<0){const k=i%2?1.18:.8;a.setXYZ(i,a.getX(i)*k,a.getY(i)+(i%2?-.14:.1),a.getZ(i)*k);}
+    g.translate(0,y+h/2,0);return tint(g,hex);
+  };
+  for(let i=0;i<7;i++){
+    const r=1.6-i*.2,y=.8+i*.62;
+    parts.push(ragged(r,1.15,y,i%2?0x1d3433:0x17292e));
+    parts.push(ragged(r*.66,.62,y+.55,0xd5e1f4));
+  }
+  parts.push(tint(new THREE.CylinderGeometry(.16,.22,1.1,7).translate(0,.55,0),0x2a1d16));
+  const geo=mergeGeometries(parts),list=[];
+  for(let i=0;i<320;i++){
+    const x=rr(-70,70),z=rr(-80,70);
+    if((Math.abs(x)<14&&z>-18&&z<18)||placed.some(q=>Math.hypot(q.x-x,q.z-z)<7))continue;
+    list.push([x,z,rr(.7,1.5)]);
+  }
+  const pm=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,...OUT}),list.length);
+  const q=new THREE.Quaternion(),s=new THREE.Vector3(),p=new THREE.Vector3();
+  list.forEach(([x,z,k],i)=>{q.setFromAxisAngle(new THREE.Vector3(0,1,0),R()*TAU);s.setScalar(k);p.set(x,0,z);TM.compose(p,q,s);pm.setMatrixAt(i,TM);});
+  scene.add(pm);
+}
+const SNOW=4000,snowPos=new Float32Array(SNOW*3),snowSpd=new Float32Array(SNOW);
+for(let i=0;i<SNOW;i++){
+  const k=i%3;
+  snowPos[i*3]=k===0?rr(10.6,35):k===1?rr(-35,-10.6):rr(-20,20);
+  snowPos[i*3+1]=rr(0,20);
+  snowPos[i*3+2]=k===2?rr(-40,-13.6):rr(-35,20);
+  snowSpd[i]=rr(.5,1.3);
+}
+const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
+scene.add(new THREE.Points(snowGeo,new THREE.PointsMaterial({map:dotTex,size:.14,transparent:true,depthWrite:false,color:0xe8f0ff,fog:false})));
+
+// ---------- foliage (tree, garlands, wreath) ----------
+const UP=new THREE.Vector3(0,1,0),_q=new THREE.Quaternion(),_s=new THREE.Vector3();
+const needles=[],needleCol=[],bulbs=[],berries=[];
+const green=()=>new THREE.Color().setHSL(rr(.31,.4),rr(.45,.7),rr(.06,.15));
+const frost=()=>new THREE.Color().setHSL(rr(.3,.36),rr(.25,.4),rr(.17,.26));
+function addNeedle(p,dir,s,col){_q.setFromUnitVectors(UP,dir);_s.set(s,s,s);needles.push(new THREE.Matrix4().compose(p,_q,_s));needleCol.push(col||green());}
+function addBulb(p,size){bulbs.push({p,size,ph:R()*TAU,sp:rr(.6,2.2),warm:R()<.82});}
+function addBerries(p,s){for(let i=0;i<3;i++)berries.push({p:p.clone().add(new THREE.Vector3(rr(-.12,.12),rr(-.12,.12),rr(-.12,.12)).multiplyScalar(s)),s:rr(.8,1.2)*s});}
+const rdir=()=>new THREE.Vector3(rr(-1,1),rr(-1,1),rr(-1,1)).normalize();
+
+// The tree has no lights yet. wishSlots are the spots where wishes will glow.
+const wishSlots=[];
+function buildTree(cx,cz,H,RB,N,NBer,tiers){
+  const TY=1;
+  const base=y=>RB*Math.max(0,1-(y-TY)/H);
+  const eff=y=>{const f=((y-TY)/H*tiers)%1;return base(y)*(1-.24*f)+.05;};
+  const tierH=H/tiers,inner=new THREE.MeshStandardMaterial({color:0x0a2211,roughness:1,side:THREE.DoubleSide});
+  for(let i=0;i<tiers;i++){
+    const yb=TY+i*tierH,r=eff(yb+.001)*.84,h=tierH*1.9;
+    mesh(new THREE.ConeGeometry(r,h,22,1,true),inner,cx,yb+h/2-tierH*.1,cz);
+  }
+  mesh(new THREE.CylinderGeometry(RB*.06,RB*.09,H*.6,12),M.darkWood,cx,H*.3,cz);
+  const sample=(rMin,rMax)=>{
+    for(;;){
+      const y=rr(TY,TY+H*.985);
+      if(R()>base(y)/RB*.85+.15)continue;
+      const a=R()*TAU,r=eff(y)*rr(rMin,rMax);
+      return new THREE.Vector3(cx+Math.cos(a)*r,y,cz+Math.sin(a)*r);
+    }
+  };
+  for(let i=0;i<N;i++){
+    const y0=rr(TY,TY+H*.985);
+    if(R()>base(y0)/RB*.85+.15){i--;continue;}
+    const a=R()*TAU,r=eff(y0)*(1-Math.pow(R(),2.5)*.5);
+    const p=new THREE.Vector3(cx+Math.cos(a)*r,y0,cz+Math.sin(a)*r);
+    const dir=new THREE.Vector3(Math.cos(a)+rr(-.45,.45),rr(-.75,.05),Math.sin(a)+rr(-.45,.45)).normalize();
+    addNeedle(p,dir,rr(.5,.85)*(.5+.7*base(y0)/RB),R()<.13?frost():green());
+  }
+  for(let i=0;i<NBer;i++)addBerries(sample(.9,1.02),.65);
+  for(let i=0;i<3000;i++)wishSlots.push(sample(.92,1.04));
+  return TY+H;
+}
+const TREE={x:3,z:-6.6};
+const treeTop=buildTree(TREE.x,TREE.z,13.8,4.7,touch?17000:26000,500,11);
+blocks.push({x:TREE.x,z:TREE.z,r:6});
+// a ribbon bow facing +z
+function bow(x,y,z,size,ry,mat){
+  const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(size);scene.add(g);
+  for(const s of[-1,1]){
+    const loop=mesh(new THREE.TorusGeometry(.34,.11,8,24),mat,s*.33,.08,0,g);loop.scale.set(1,.62,.8);loop.rotation.z=s*.35;
+    const tail=box(.17,.85,.05,mat,s*.2,-.42,0,g);tail.rotation.z=s*.32;
+  }
+  mesh(new THREE.SphereGeometry(.16,14,10),M.gold,0,0,.04,g);
+  return g;
+}
+// topper: a big purple bow
+bow(TREE.x,treeTop+.25,TREE.z+.1,1.25,0,M.purple);
+
+function garland(pts,n,thick,bulbStep){
+  const seg=[];let L=0;
+  for(let i=1;i<pts.length;i++){const l=pts[i].distanceTo(pts[i-1]);seg.push(l);L+=l;}
+  const at=d=>{for(let i=0;i<seg.length;i++){if(d<=seg[i])return pts[i].clone().lerp(pts[i+1],d/seg[i]);d-=seg[i];}return pts.at(-1).clone();};
+  for(let i=0;i<n;i++){const dir=rdir();addNeedle(at(R()*L).addScaledVector(dir,thick*R()*.45),dir,rr(.45,.75)*thick);}
+  for(let d=0;d<L;d+=bulbStep)addBulb(at(d).add(rdir().multiplyScalar(thick*.5)),.2);
+  for(let d=.2;d<L;d+=bulbStep*3)addBerries(at(d).add(rdir().multiplyScalar(thick*.45)),.25);
+}
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+// warm garlands with little lights over every arch
+for(const pts of arches)garland(pts,420,.3,.45);
+
+// fireplace on the back wall, left of the tree, facing the door
+const FX=-5.4,FW=ZB;
+{
+  box(3.3,RH,.6,M.stone,FX,RH/2,FW+.3);
+  box(1.5,1.15,.12,M.hearth,FX,.75,FW+.62);
+  box(2.5,.18,1.1,M.stone,FX,.09,FW+1.1);
+  for(const s of[-1,1])box(.32,1.45,.3,M.mantel,FX+s*.95,.85,FW+.72);
+  box(2.25,.22,.3,M.mantel,FX,1.45,FW+.72);
+  box(3,.13,.55,M.mantel,FX,1.62,FW+.83);
+  for(const [dx,y,r] of[[-.12,.3,.2],[.14,.3,-.25],[0,.44,0]]){const l=mesh(new THREE.CylinderGeometry(.08,.09,.85,8),M.darkWood,FX+dx,y,FW+.78);l.rotation.set(0,r,Math.PI/2);}
+  garland([V3(FX-1.6,.9,FW+1.12),V3(FX-1.5,1.66,FW+1.1),V3(FX+1.5,1.66,FW+1.1),V3(FX+1.6,.9,FW+1.12)],1700,.2,.17);
+  const wr=[];for(let i=0;i<=40;i++){const a=i/40*TAU;wr.push(V3(FX+Math.cos(a)*.52,2.75+Math.sin(a)*.52,FW+.7));}
+  garland(wr,1300,.3,.22);
+  for(const s of[-1,1]){const loop=mesh(new THREE.TorusGeometry(.13,.045,8,18),M.purple,FX+s*.14,2.23,FW+.85);loop.rotation.z=s*.5;}
+  const sk=new THREE.Shape();
+  sk.moveTo(-.65,0);sk.lineTo(.65,0);sk.lineTo(.65,-2.2);sk.quadraticCurveTo(1.25,-2.3,1.55,-2.9);
+  sk.quadraticCurveTo(1.6,-3.5,.9,-3.55);sk.lineTo(-.1,-3.55);sk.quadraticCurveTo(-.65,-3.5,-.65,-2.9);sk.closePath();
+  const skGeo=new THREE.ExtrudeGeometry(sk,{depth:.35,bevelEnabled:true,bevelThickness:.15,bevelSize:.12,bevelSegments:3});
+  [[-.95,knitPurple],[0,knitCream],[.95,knitPurple]].forEach(([dx,t])=>{
+    const m=mesh(skGeo,new THREE.MeshStandardMaterial({map:t,roughness:.95}),FX+dx,1.53,FW+1.2);m.scale.setScalar(.17);
+    box(.3,.12,.14,M.cream,FX+dx,1.51,FW+1.23);
+  });
+}
+const flames=[];
+for(let i=0;i<8;i++){
+  const f=new THREE.Sprite(new THREE.SpriteMaterial({map:flameTex,color:new THREE.Color(2.6,1.7,1),blending:THREE.AdditiveBlending,depthWrite:false}));
+  f.userData={y:rr(.55,.72),s:rr(.3,.55),ph:R()*TAU};
+  f.position.set(FX+rr(-.42,.42),f.userData.y,FW+.86);scene.add(f);flames.push(f);
+}
+const fireLight=new THREE.PointLight(0xff7a2a,14,10,1.4);fireLight.position.set(FX,.8,FW+1.7);scene.add(fireLight);
+
+// ---------- furniture and cozy lamps, all human sized ----------
+function lampLight(x,y,z,i){const l=new THREE.PointLight(0xffb468,i,8,1.5);l.position.set(x,y,z);scene.add(l);}
+function floorLamp(x,z){
+  mesh(new THREE.CylinderGeometry(.22,.25,.05,20),M.gold,x,.025,z);
+  mesh(new THREE.CylinderGeometry(.022,.022,1.5,8),M.gold,x,.75,z);
+  mesh(new THREE.CylinderGeometry(.2,.34,.36,24,1,true),M.shade,x,1.6,z);
+  mesh(new THREE.SphereGeometry(.07,10,8),M.bulb,x,1.52,z);
+  lampLight(x,1.5,z,7);blocks.push({x,z,r:.35});
+}
+function tableLamp(x,z){
+  mesh(new THREE.CylinderGeometry(.34,.34,.05,24),M.mantel,x,.58,z);
+  mesh(new THREE.CylinderGeometry(.04,.06,.56,8),M.mantel,x,.29,z);
+  mesh(new THREE.CylinderGeometry(.2,.24,.04,16),M.mantel,x,.02,z);
+  mesh(new THREE.SphereGeometry(.12,14,10),M.cream,x,.72,z);
+  mesh(new THREE.CylinderGeometry(.13,.23,.24,20,1,true),M.shade,x,.98,z);
+  mesh(new THREE.SphereGeometry(.05,8,6),M.bulb,x,.94,z);
+  lampLight(x,1,z,4);blocks.push({x,z,r:.4});
+}
+function armchair(x,z,face){
+  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=face;g.scale.setScalar(.34);scene.add(g);
+  const rb=(w,h,d,mat,px,py,pz)=>mesh(new RoundedBoxGeometry(w,h,d,4,.22),mat,px,py,pz,g);
+  rb(3.2,.9,3,M.fabric,0,1.25,.1);
+  rb(3.2,2.8,.8,M.fabric,0,2.4,-1.15);
+  for(const s of[-1,1]){
+    rb(.7,1.5,3.1,M.fabric,s*1.6,1.6,0);
+    mesh(new THREE.CylinderGeometry(.14,.1,.8,8),M.darkWood,s*1.3,.4,1.1,g);
+    mesh(new THREE.CylinderGeometry(.14,.1,.8,8),M.darkWood,s*1.3,.4,-1.2,g);
+  }
+  const cu=rb(1.5,1.2,.45,new THREE.MeshStandardMaterial({map:cushion,roughness:.9}),.3,2.15,-.55);cu.rotation.set(-.15,0,.12);
+  const th=rb(1.6,.1,2.6,new THREE.MeshStandardMaterial({map:knitCream,roughness:1}),-1.1,2.42,.1);th.rotation.z=.25;
+  blocks.push({x,z,r:.8});
+}
+armchair(-8.2,-9.6,.75);armchair(-2.9,-11.2,-.55);
+tableLamp(-8.6,-11.4);tableLamp(9,5.5);
+armchair(8.3,3.8,-1.9);
+floorLamp(-8.9,-3);floorLamp(9,-1.5);floorLamp(-8.9,7);floorLamp(9,-11.6);
+
+// tree skirt and gifts
+{
+  const taken=[];let tries=0;
+  while(taken.length<60&&tries++<3000){
+    const a=R()*TAU,r=rr(3.3,4.6),w=rr(.28,.65),d=rr(.28,.65),h=rr(.2,.55);
+    const x=TREE.x+Math.cos(a)*r,z=TREE.z+Math.sin(a)*r,rad=Math.max(w,d)*.65;
+    if(taken.some(q=>Math.hypot(q.x-x,q.z-z)<q.rad+rad))continue;
+    taken.push({x,z,rad});
+    const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rr(0,Math.PI);
+    mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({map:papers[Math.floor(R()*papers.length)],roughness:.6}),0,h/2,0,g);
+    const rb=ribbons[Math.floor(R()*ribbons.length)];
+    mesh(new THREE.BoxGeometry(w+.008,h+.008,.06),rb,0,h/2,0,g);
+    mesh(new THREE.BoxGeometry(.06,h+.008,d+.008),rb,0,h/2,0,g);
+    for(const s of[-1,1]){const t=mesh(new THREE.TorusGeometry(.075,.022,6,14),rb,s*.065,h+.055,0,g);t.rotation.z=s*.6;}
+    scene.add(g);
+  }
+}
+
+// ---------- soft furry rugs and little cozy things ----------
+const strand=new THREE.ConeGeometry(.011,1,3,1,true);strand.translate(0,.5,0);
+const furM=new THREE.MeshStandardMaterial({roughness:1,side:THREE.DoubleSide,emissive:0x1a1220});
+const fur=[];
+// inside(x,z) says whether a point belongs to the rug
+function furry(x0,x1,z0,z1,inside,density,length,color){
+  const n=Math.round((x1-x0)*(z1-z0)*density*(touch?.55:1));
+  for(let i=0;i<n;i++){
+    const x=rr(x0,x1),z=rr(z0,z1);
+    if(!inside(x,z))continue;
+    const c=new THREE.Color(color(x,z)).offsetHSL(0,0,rr(-.06,.06));
+    TMP.position.set(x,.012,z);TMP.rotation.set(rr(-.8,.8),rr(0,TAU),rr(-.8,.8));
+    const l=rr(.6,1.3)*length;TMP.scale.set(1+length*3,l,1+length*3);TMP.updateMatrix();
+    fur.push({m:TMP.matrix.clone(),c});
+  }
+  TMP.scale.set(1,1,1);
+}
+function softRug(cx,cz,rx,rz,color,edge){
+  const rad=a=>1+.05*Math.sin(a*7)+.035*Math.sin(a*13+1);
+  const d=(x,z)=>{const a=Math.atan2((z-cz)/rz,(x-cx)/rx);return Math.hypot((x-cx)/rx,(z-cz)/rz)/rad(a);};
+  const s=new THREE.Shape();
+  for(let i=0;i<=80;i++){const a=i/80*TAU,px=Math.cos(a)*rx*rad(a),py=-Math.sin(a)*rz*rad(a);i?s.lineTo(px,py):s.moveTo(px,py);}
+  const base=mesh(new THREE.ShapeGeometry(s),new THREE.MeshStandardMaterial({color,roughness:1}),cx,.012,cz);base.rotation.x=-Math.PI/2;
+  furry(cx-rx*1.15,cx+rx*1.15,cz-rz*1.15,cz+rz*1.15,(x,z)=>d(x,z)<1,1100,.085,(x,z)=>d(x,z)>.78?edge:color);
+}
+softRug(FX,FW+3,2.1,1.35,0xeee4d4,0xcbb6e6);
+softRug(8.2,3.9,1.3,1.15,0xcbb6e6,0xeee4d4);
+softRug(0,6.6,1.5,.9,0xeee4d4,0x9d7cc9);
+// a deep furry skirt under the tree
+{
+  const ring=new THREE.Mesh(new THREE.RingGeometry(2.4,5.45,96),new THREE.MeshStandardMaterial({color:0xe9e0ee,roughness:1}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(TREE.x,.011,TREE.z);scene.add(ring);
+  const r=(x,z)=>Math.hypot(x-TREE.x,z-TREE.z);
+  furry(TREE.x-5.7,TREE.x+5.7,TREE.z-5.7,TREE.z+5.7,(x,z)=>r(x,z)>3&&r(x,z)<5.55,620,.11,(x,z)=>r(x,z)>4.95?0xb79bdc:0xf0e9f2);
+}
+{
+  const fm=new THREE.InstancedMesh(strand,furM,fur.length);
+  fur.forEach((f,i)=>{fm.setMatrixAt(i,f.m);fm.setColorAt(i,f.c);});
+  scene.add(fm);
+}
+const soft=c=>new THREE.MeshStandardMaterial({color:c,roughness:1});
+const ball=(r,m,x,y,z,sx=1,sy=1,sz=1,p=scene)=>{const o=mesh(new THREE.SphereGeometry(r,18,14),m,x,y,z,p);o.scale.set(sx,sy,sz);return o;};
+// a cat asleep by the fire
+const cat=new THREE.Group();cat.position.set(FX+.8,.09,FW+2.7);cat.rotation.y=-.5;scene.add(cat);
+{
+  const coat=soft(0xe8701a),stripe=soft(0xa9430a),cream=soft(0xf8dcae),catBody=ball(.24,coat,0,.11,0,1.25,.7,1,cat);
+  for(const x of[-.16,-.05,.06]){const band=mesh(new THREE.TorusGeometry(.165,.017,6,20,Math.PI),stripe,x,.11,0,cat);band.rotation.y=Math.PI/2;band.scale.set(Math.sqrt(1-(x/.3)**2)*1.25,Math.sqrt(1-(x/.3)**2)*.98,1);}
+  ball(.14,coat,.27,.15,.08,1,.9,1,cat);
+  ball(.065,cream,.375,.115,.08,.7,.65,1,cat);ball(.016,soft(0xd9798a),.422,.135,.08,1,1,1,cat);
+  for(const k of[-1,0,1])box(.05,.008,.014,stripe,.3,.272-Math.abs(k)*.008,.08+k*.035,cat);
+  for(const k of[-1,1]){const e=mesh(new THREE.ConeGeometry(.045,.09,8),coat,.27+k*.02,.29,.08+k*.075,cat);e.rotation.x=k*.25;box(.008,.008,.05,soft(0x4a2208),.405,.175,.08+k*.052,cat);ball(.05,cream,.27,.03,.08+k*.09,1.4,.6,.9,cat);}
+  const tail=mesh(new THREE.TorusGeometry(.25,.045,8,24,Math.PI*1.1),coat,-.02,.06,.03,cat);tail.rotation.set(Math.PI/2,0,-.4);
+  for(const a of[.9,1.7,2.5]){const ring=mesh(new THREE.TorusGeometry(.047,.012,6,16),stripe,Math.cos(a)*.25,Math.sin(a)*.25,0,tail);ring.rotation.x=Math.PI/2;ring.rotation.y=0;ring.rotation.z=0;ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(-Math.sin(a),Math.cos(a),0));}
+  cat.userData.body=catBody;cat.userData.tail=tail;
+  blocks.push({x:cat.position.x,z:cat.position.z,r:.35});
+}
+// floor cushions
+for(const [x,z,c] of[[-7.2,-8.4,0x8b5fc0],[-4,-8.6,0xd99a26],[7.2,6,0x1f7a78],[-8,5.5,0xd7789f]]){
+  ball(.42,soft(c),x,.15,z,1,.36,1);ball(.05,M.gold,x,.31,z,1,.5,1);
+  blocks.push({x,z,r:.45});
+}
+// books, cocoa with steam, and a basket of blankets
+function books(x,y,z){[0x6a3d9a,0x1f7a78,0xd99a26,0xefe5d3].forEach((c,i)=>{const b=box(.34-i*.025,.055,.24,soft(c),x,y+.03+i*.056,z);b.rotation.y=rr(-.3,.3);});}
+books(-8.2,.01,-10.6);books(8.9,.61,5.75);
+const steam=[];
+function cocoa(x,y,z){
+  mesh(new THREE.CylinderGeometry(.065,.055,.13,16),soft(0xf1e8d6),x,y+.07,z);
+  mesh(new THREE.TorusGeometry(.038,.011,8,16),soft(0xf1e8d6),x+.075,y+.07,z);
+  mesh(new THREE.CircleGeometry(.056,16),soft(0x4a2716),x,y+.137,z).rotation.x=-Math.PI/2;
+  for(let i=0;i<4;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,transparent:true,opacity:.2,depthWrite:false}));scene.add(sp);steam.push({sp,x,y:y+.17,z,o:i/4});}
+}
+cocoa(-8.35,.61,-11.3);cocoa(8.8,.61,5.3);
+{
+  const x=-7.6,z=-12.2,straw=soft(0xa9743f);
+  mesh(new THREE.CylinderGeometry(.44,.34,.5,24,1,true),new THREE.MeshStandardMaterial({color:0xa9743f,roughness:1,side:THREE.DoubleSide}),x,.25,z);
+  for(const y of[.14,.3,.5])mesh(new THREE.TorusGeometry(.37+y*.13,.028,8,30),straw,x,y,z).rotation.x=Math.PI/2;
+  [[0x8b5fc0,-.14,.5,0],[0xefe5d3,.14,.52,.1],[0x1f7a78,0,.64,-.05]].forEach(([c,dx,y,dz])=>{const r=mesh(new THREE.CapsuleGeometry(.13,.34,6,14),soft(c),x+dx,y,z+dz);r.rotation.set(Math.PI/2,0,.2);});
+}
+// strings of little lights along the ceiling beams
+for(let z=ZB+3;z<ZF;z+=4.5)for(let x=-RW+.6;x<RW-.5;x+=.75)addBulb(new THREE.Vector3(x,RH-.55-.5*Math.sin((x+RW)/5*Math.PI)**2,z),.28);
+// petting the cat: a meow, a happy tail and a few hearts
+const heartTex=cv(64,64,g=>{g.fillStyle='#f28ab0';g.beginPath();g.moveTo(32,56);g.bezierCurveTo(-8,30,14,0,32,20);g.bezierCurveTo(50,0,72,30,32,56);g.fill();});
+const hearts=[0,1,2,3].map(i=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthWrite:false}));sp.visible=false;sp.scale.setScalar(.13);scene.add(sp);return sp;});
+let petted=-9,petAsked=false;
+const petView=new THREE.Vector3(),petAt=new THREE.Vector3();
+function meowSound(){
+  if(!ac||!soundOn)return;
+  ac.resume?.();
+  // a kitten's "mi-aow": the pitch rises then falls while the mouth opens and closes
+  const t=ac.currentTime+.02,d=.75,o=ac.createOscillator(),vib=ac.createOscillator(),vd=ac.createGain(),out=ac.createGain();
+  o.type='sawtooth';
+  o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(930,t+.2);
+  o.frequency.exponentialRampToValueAtTime(820,t+.42);o.frequency.exponentialRampToValueAtTime(520,t+d);
+  vib.frequency.value=7;vd.gain.value=14;vib.connect(vd).connect(o.frequency);
+  for(const [q,level,a,b,c] of[[5,.9,500,1400,800],[8,.5,2600,2200,1300]]){
+    const f=ac.createBiquadFilter(),g=ac.createGain();f.type='bandpass';f.Q.value=q;g.gain.value=level;
+    f.frequency.setValueAtTime(a,t);f.frequency.exponentialRampToValueAtTime(b,t+.24);f.frequency.exponentialRampToValueAtTime(c,t+d);
+    o.connect(f).connect(g).connect(out);
+  }
+  out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(.55,t+.09);out.gain.linearRampToValueAtTime(1,t+.3);
+  out.gain.exponentialRampToValueAtTime(.001,t+d);
+  out.connect(ac.destination);
+  o.start(t);vib.start(t);o.stop(t+d+.05);vib.stop(t+d+.05);
+}
+// ---------- Mithu the parrot and a puppy ----------
+const V3P=new THREE.Vector3();
+function pin(el,x,y,z){ // keep a label over a spot in the room
+  V3P.set(x,y,z).project(camera);
+  if(V3P.z>1){el.style.visibility='hidden';return;}
+  el.style.visibility='';
+  el.style.left=Math.max(80,Math.min(innerWidth-80,(V3P.x+1)/2*innerWidth))+'px';
+  el.style.top=Math.max(60,Math.min(innerHeight-190,(1-V3P.y)/2*innerHeight))+'px';
+}
+const cone=(r,h,m,p,x,y,z)=>mesh(new THREE.ConeGeometry(r,h,10),m,x,y,z,p);
+const cyl=(r,h,m,p,x,y,z)=>mesh(new THREE.CylinderGeometry(r,r,h,10),m,x,y,z,p);
+
+const MX=-8.53,MZ=-9.16; // left arm of the armchair by the fire
+const mithu=new THREE.Group(),parrot=new THREE.Group();mithu.position.set(MX,0,MZ);mithu.userData.out=true;mithu.rotation.y=.75;scene.add(mithu);
+let beak,wings=[],parrotHead=new THREE.Group();
+const parrotBody=new THREE.Group();
+{
+  parrot.position.y=.85;mithu.add(parrot);
+  const green=soft(0x8cbf3f),deep=soft(0x5f8f2a),pale=soft(0xb5d16a),black=soft(0x151515),foot=soft(0xb7a294);
+  for(const k of[-1,1]){cyl(.014,.1,foot,parrot,k*.05,.04,0);box(.03,.014,.09,foot,k*.05,.008,.02,parrot);}
+  parrotBody.position.y=.08;parrot.add(parrotBody);
+  ball(.13,green,0,.14,0,1,1.4,1,parrotBody);
+  ball(.1,pale,0,.13,.055,1,1.3,.8,parrotBody);
+  parrotHead.position.set(0,.37,.04);parrotBody.add(parrotHead);
+  ball(.075,green,0,-.07,-.015,1,1.3,1,parrotHead);
+  ball(.095,green,0,.03,0,1,1,1.05,parrotHead);
+  const collar=mesh(new THREE.TorusGeometry(.074,.009,8,24),black,0,-.045,-.005,parrotHead);collar.rotation.x=Math.PI/2+.35;
+  beak=cone(.045,.11,soft(0xd8452f),parrotHead,0,.01,.115);beak.rotation.x=Math.PI*.68;
+  ball(.028,black,0,-.035,.075,1.1,.8,.8,parrotHead);
+  for(const k of[-1,1]){ball(.018,soft(0xf2e2c0),k*.062,.055,.062,1,1,1,parrotHead);ball(.01,black,k*.069,.056,.076,1,1,1,parrotHead);
+    const w=new THREE.Group();w.position.set(k*.115,.24,-.02);parrotBody.add(w);
+    ball(.085,deep,0,-.11,0,.42,1.45,.95,w);wings.push(w);
+  }
+  const tail=cone(.055,.42,deep,parrotBody,0,-.06,-.17);tail.rotation.x=Math.PI+.75;
+}
+
+const puppy=new THREE.Group(),pup=new THREE.Group();puppy.userData.out=true;scene.add(puppy);puppy.add(pup);
+const pupLegs=[];let pupTail,pupHead;
+{
+  const black=soft(0x17151a),white=soft(0xf6f3ee),nose=soft(0x0c0a0c),shine=soft(0xffffff);
+  ball(.185,white,0,.32,0,.95,.92,1.5,pup);ball(.125,white,0,.3,.17,1.05,1.15,.95,pup);
+  for(const k of[-1,1])ball(.13,black,k*.085,.37,-.11,.75,.8,1.1,pup); // saddle patches
+  pupHead=new THREE.Group();pupHead.position.set(0,.54,.29);pup.add(pupHead);
+  ball(.14,white,0,0,0,1,1,.95,pupHead);ball(.065,white,0,-.05,.13,1,.85,1.25,pupHead);
+  ball(.028,nose,0,-.035,.215,1.1,.85,1,pupHead);
+  for(const k of[-1,1]){
+    ball(.092,black,k*.078,.022,.052,.95,1.05,.9,pupHead); // black mask, leaving a white blaze between
+    ball(.026,nose,k*.062,.028,.132,1,1,1,pupHead);ball(.007,shine,k*.055,.038,.156,1,1,1,pupHead);
+    // the butterfly ears
+    const ear=new THREE.Group();ear.position.set(k*.095,.07,-.02);ear.rotation.z=-k*.85;pupHead.add(ear);
+    ball(.11,black,0,.12,0,.78,1.45,.3,ear);ball(.065,soft(0x6b4f55),0,.11,.022,.65,1.45,.2,ear);
+    for(const [x,y,r] of[[.07,.15,.6],[.085,.08,1.2],[.03,.25,.1],[-.055,.21,-.6]])cone(.022,.1,black,ear,k*x,y,0).rotation.z=-k*r;
+    for(const z of[-.19,.19]){
+      const leg=new THREE.Group();leg.position.set(k*.1,.24,z);pup.add(leg);pupLegs.push(leg);
+      cyl(.038,.21,white,leg,0,-.1,0);ball(.052,white,0,-.205,.02,1,.65,1.25,leg);
+    }
+  }
+  const collar=mesh(new THREE.TorusGeometry(.11,.022,8,20),soft(0x7b3fb5),0,.445,.22,pup);collar.rotation.x=1.1;
+  pupTail=new THREE.Group();pupTail.position.set(0,.41,-.27);pup.add(pupTail);
+  // a long plume curling up over the back
+  [[0,.04,-.03,.055,white],[0,.12,-.05,.072,white],[0,.2,-.035,.078,black],[0,.25,.03,.07,white],[0,.255,.1,.052,white]].forEach(([x,y,z,r,m])=>ball(r,m,x,y,z,.85,1,1.1,pupTail));
+}
+const pupSpot={x:-5.8,z:-4.4,r:.3};blocks.push(pupSpot);
+const pupHearts=[0,1,2,3].map(()=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:heartTex,transparent:true,depthWrite:false}));sp.visible=false;sp.scale.setScalar(.15);scene.add(sp);return sp;});
+
+function yip(){
+  if(!ac||!soundOn)return;
+  ac.resume?.();
+  for(const d of[0,.22]){
+    const t=ac.currentTime+d+.02,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
+    o.type='sawtooth';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(760,t+.05);o.frequency.exponentialRampToValueAtTime(380,t+.14);
+    f.type='bandpass';f.frequency.value=1100;f.Q.value=2;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+    o.connect(f).connect(g).connect(ac.destination);o.start(t);o.stop(t+.18);
+  }
+}
+let clockNow=0,rubAsked=false,rubAt=-9,walkT=0,lastPet=0;
+// Mithu's call, modelled on a ringneck parrot: each note is [start, length, loudness, raspiness, pitches]
+const MITHU_CALL=[
+  [.39,.37,.4,0,[1570,1450,1340,1310,1360,1500]],                  // soft low note
+  [.73,.06,.3,.3,[1690,1620]],
+  [1.06,.33,.9,.15,[960,1100,1430,2000,2800,3330,3650,3600]],      // rising whistle
+  [1.57,.08,.9,0,[3400,3190,2200,1950]],
+  [1.74,.12,.85,0,[3260,3230,2460,1990,1830]],
+  [1.93,.11,.9,0,[3210,3090,2300,1990,1780]],
+  [2.15,.1,.95,0,[3190,2740,2250,1970,1760]],
+  [3.22,.27,1,.5,[2270,2370,2650,2760,2020,1290,1900,2480]],       // dipping call
+  [4.05,.33,.9,.8,[1830,2090,2300,2450,2440,2340,2270,2320]],      // bright call
+  [4.61,.46,.85,.55,[1950,2320,2200,2980,2420,2600,3500,2230,2270,4200,3000]], // warble
+  [5.28,.09,.45,.8,[1950,2950,2130,2040]],                         // busy chatter
+  [5.47,.11,.55,.7,[2060,3020,4270,2440]],
+  [5.87,.07,.65,.6,[1900,2390,3190,3520]],
+  [6.04,.08,.9,.5,[4170,2370,4220,2390]],
+  [6.22,.06,.7,.5,[2370,4710,4520,2040]],
+  [6.48,.1,.95,.8,[2320,2300,3630,4120]],
+  [6.65,.14,.45,.8,[3910,4170,3020,2300,3820]],
+  [7.02,.09,.5,.5,[2040,2300,2770,3650]],
+  [7.23,.09,.65,.4,[2740,2930,3300,3590]],
+];
+const MITHU_TONE=`09000 09000 49100 49100|09000 19010 09110 09000|01290 01960 19000 09010|99411 39211 65911 01911
+79710 49310 74931 01923|69421 59211 69342 79781|59530 79651 96632 69612|73910 49220 54931 28921|63193 79370 19831 59440
+69633 59723 13992 39420|24921 97842 04490 19280|79821 95421 39100 39710|14901 37901 27932 22934|95862 48961 97542 39473
+98410 39210 49100 98651|29320 95851 26791 98371|49110 99621 69812 59431|09501 07902 09000 19111|09000 09000 09000 09000`
+  .split(/[|\n]/).map(note=>note.split(' ').map(q=>[...q].map(Number)));
+let mithuSound=null,mithuSources=[],mithuTurn=0,mithuUntil=0,mithuStart=0;
+// take the person's voice out of the clip: cut the low range, then hush the gaps between calls
+function onlyParrot(buf){
+  const rate=buf.sampleRate,n=buf.length,out=ac.createBuffer(1,n,rate),d=out.getChannelData(0);
+  for(let c=0;c<buf.numberOfChannels;c++){const x=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]+=x[i]/buf.numberOfChannels;}
+  const w=2*Math.PI*900/rate,cos=Math.cos(w),alpha=Math.sin(w)/1.414,a0=1+alpha;
+  for(let pass=0;pass<3;pass++){
+    let x1=0,x2=0,y1=0,y2=0;
+    for(let i=0;i<n;i++){
+      const x=d[i],y=((1+cos)/2*(x+x2)-(1+cos)*x1+2*cos*y1-(1-alpha)*y2)/a0;
+      x2=x1;x1=x;y2=y1;y1=y;d[i]=y;
+    }
+  }
+  const size=Math.floor(rate*.01),loud=[];
+  for(let i=0;i<n;i+=size){let e=0;for(let j=i;j<Math.min(n,i+size);j++)e+=d[j]*d[j];loud.push(Math.sqrt(e/size));}
+  const limit=Math.max(...loud)*.12,open=loud.map((_,k)=>loud.slice(Math.max(0,k-4),k+3).some(v=>v>limit));
+  let gain=0;
+  for(let i=0;i<n;i++){
+    const want=open[Math.floor(i/size)]?1:.02;
+    gain+=(want-gain)*(want>gain?.01:.002);
+    d[i]*=gain;
+  }
+  return out;
+}
+let clip=null;
+function loadClip(){
+  const get=name=>fetch(name).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ac.decodeAudioData(b)).then(onlyParrot);
+  clip??=get('mithu.m4a').catch(()=>get('mithu.mp4')).catch(()=>null);
+  return clip;
+}
+function playAt(buffer,when,rate,level){
+  const src=ac.createBufferSource(),g=ac.createGain();
+  src.buffer=buffer;src.playbackRate.value=rate;g.gain.value=level;
+  src.connect(g).connect(ac.destination);src.start(when);mithuSources.push(src);
+  return when+buffer.duration/rate;
+}
+function mithuBuffer(){
+  const rate=ac.sampleRate,buf=ac.createBuffer(1,Math.floor(rate*7.4),rate),d=buf.getChannelData(0),parts=[.5,1,1.5,2,3];
+  MITHU_CALL.forEach(([start,len,loud,,pitch],note)=>{
+    const from=Math.floor(start*rate),n=Math.floor(len*rate),tone=MITHU_TONE[note];
+    let phase=0;
+    for(let i=0;i<n;i++){
+      const at=i/(n-1)*(pitch.length-1),a=Math.floor(at),hz=pitch[a]+((pitch[a+1]??pitch[a])-pitch[a])*(at-a);
+      phase+=2*Math.PI*hz/rate;
+      const q=Math.max(0,Math.min(3,i/n*4-.5)),b=Math.floor(q),mix=q-b,now=tone[b],next=tone[Math.min(3,b+1)];
+      let sum=0,total=0;
+      for(let k=0;k<5;k++){const w=now[k]+(next[k]-now[k])*mix;sum+=w*Math.sin(parts[k]*phase);total+=w;}
+      const env=Math.min(1,i/(rate*.012),(n-i)/(rate*.025));
+      d[from+i]+=sum/(4+total*.6)*env*loud;
+    }
+  });
+  return buf;
+}
+function hush(){for(const src of mithuSources){try{src.stop();}catch(e){}}mithuSources=[];}
+// the parrot's call
+async function mithuSays(){
+  const turn=++mithuTurn;
+  mithuStart=clockNow;mithuUntil=clockNow+8;
+  if(!ac||!soundOn)return;
+  ac.resume?.();hush();
+  const real=await loadClip();
+  if(turn!==mithuTurn)return; // a newer tap has taken over
+  hush();
+  const end=real?playAt(real,ac.currentTime+.02,1,1)
+    :playAt(mithuSound??=mithuBuffer(),ac.currentTime+.02,1,.25); // no clip there: the rebuilt call
+  mithuUntil=clockNow+(end-ac.currentTime)+.6;
+}
+function livePets(t){
+  const dt=Math.min(.1,t-lastPet);lastPet=t;
+  const walking=mode==='walk'&&stairU===null;
+  // Mithu greets whoever comes close
+  const near=walking&&Math.hypot(pos.x-MX,pos.z-MZ)<1.9;
+  if(near){
+    parrot.rotation.y=Math.atan2(pos.x-MX,pos.z-MZ)-mithu.rotation.y;
+  }
+  clockNow=t;
+  if(near&&ac)loadClip();
+  const talking=t<mithuUntil;
+  beak.rotation.x=Math.PI*.68+(talking?Math.abs(Math.sin(t*11))*.25:0);
+  parrotHead.rotation.z=reduce?0:Math.sin(t*(talking?6:1.3))*(talking?.18:.08);
+  wings.forEach((w,i)=>{w.rotation.z=(i?1:-1)*(.12+(talking&&!reduce?Math.abs(Math.sin(t*9))*.5:0));});
+  $('hi').hidden=!near;
+  // the puppy trots its own loop, and stops to play when someone is close
+  const d=Math.hypot(pos.x-puppy.position.x,pos.z-puppy.position.z),close=walking&&d<1.7;
+  if(rubAsked){rubAsked=false;rubAt=t;yip();startStroke(puppy.position.x,puppy.position.z,4.2,t);}
+  const rubbing=t-rubAt<4.2&&close;
+  let stride=0;
+  if(!close&&!reduce){walkT+=dt*.33;stride=1;}
+  const x=-5.8+Math.cos(walkT)*1.4,z=-4.4+Math.sin(walkT)*2.4;
+  puppy.position.set(x,0,z);pupSpot.x=x;pupSpot.z=z;
+  puppy.rotation.y=close?Math.atan2(pos.x-x,pos.z-z)+(rubbing?Math.PI/2:0):Math.atan2(-Math.sin(walkT)*1.4,Math.cos(walkT)*2.4);
+  // roll over for a belly rub
+  const roll=rubbing?Math.min(1,(t-rubAt)/.5,(4.2-(t-rubAt))/.5):0;
+  pup.rotation.z=roll*Math.PI;pup.position.y=roll*.55;
+  pupLegs.forEach((l,i)=>{l.rotation.x=rubbing?Math.sin(t*9+i*1.7)*.5:Math.sin(walkT*24+(i===0||i===3?0:Math.PI))*.55*stride;});
+  pupTail.rotation.y=reduce?0:Math.sin(t*(close?14:6))*(close?.7:.3);
+  pupHead.rotation.z=close&&!rubbing&&!reduce?Math.sin(t*2)*.2:0;
+  $('belly').hidden=!close;
+  // glide in to watch, from beside the walker
+  const k=rubbing&&!keys.size?Math.max(0,Math.min(1,(t-rubAt)/.7,(4.2-(t-rubAt))/.7)):0;
+  if(k>0){
+    const e=k*k*(3-2*k),a=Math.atan2(pos.x-x,pos.z-z);
+    camera.position.lerp(tmpA.set(x+Math.sin(a-2.5)*1.3,1.3,z+Math.cos(a-2.5)*1.3),e);
+    camera.lookAt(tmpB.copy(look).lerp(V3P.set(x,.3,z),e));
+  }
+  pupHearts.forEach((h,i)=>{
+    const k=(t-rubAt-.3-i*.5)/1.6;h.visible=rubbing&&k>0&&k<1;
+    if(h.visible){h.position.set(x+Math.sin(k*5+i*2)*.18,.7+k*.8,z);h.material.opacity=1-k;}
+  });
+}
+
+function liveCozy(t){
+  if(petAsked){
+    petAsked=false;petted=t;meowSound();
+    const nx=Math.sin(cat.rotation.y),nz=Math.cos(cat.rotation.y);
+    const side=(pos.x-cat.position.x)*nx+(pos.z-cat.position.z)*nz<0?-1:1,a=Math.atan2(nx*side,nz*side);
+    startStroke(cat.position.x,cat.position.z,3.7,t);
+    stroke.from.set(cat.position.x+nx*side*1.2,0,cat.position.z+nz*side*1.2); // come in square to its side
+    // a close view from beside the walker
+    petView.set(cat.position.x+Math.sin(a-1.45)*1.3,1.1,Math.max(FW+1.4,cat.position.z+Math.cos(a-1.45)*1.3));
+  }
+  // glide in to watch the cat, then glide back
+  const k=mode==='walk'&&!keys.size?Math.max(0,Math.min(1,(t-petted)/.7,(3.9-(t-petted))/.7)):0;
+  if(k>0){
+    const e=k*k*(3-2*k);
+    camera.position.lerp(petView,e);
+    camera.lookAt(petAt.copy(look).lerp(cat.position,e));
+  }
+  const happy=t-petted<3.6;
+  $('pet').hidden=!(mode==='walk'&&Math.hypot(pos.x-cat.position.x,pos.z-cat.position.z)<2.2);
+  $('purr').hidden=!(happy&&!$('pet').hidden);
+  cat.userData.tail.rotation.z=-.4+(happy&&!reduce?Math.sin(t*7)*.35:0);
+  hearts.forEach((h,i)=>{
+    const k=(t-petted-i*.45)/1.8;h.visible=k>0&&k<1;
+    if(!h.visible)return;
+    h.position.set(cat.position.x+Math.sin(k*5+i*2)*.14,.45+k*.8,cat.position.z+Math.cos(i*2)*.1);
+    h.material.opacity=1-k;
+  });
+  cat.userData.body.scale.y=.7+(reduce?0:Math.sin(t*(happy?9:1.6))*(happy?.035:.025));
+  for(const s of steam){
+    const k=reduce?s.o:(t*.22+s.o)%1;
+    s.sp.position.set(s.x+Math.sin(k*7+s.o*9)*.04,s.y+k*.42,s.z);
+    s.sp.scale.setScalar(.06+k*.14);s.sp.material.opacity=.24*(1-k);
+  }
+}
+
+// instanced foliage, garland bulbs and berries
+const NG=(()=>{
+  const parts=[],q=new THREE.Quaternion(),m=new THREE.Matrix4(),one=new THREE.Vector3(1,1,1);
+  const stem=new THREE.CylinderGeometry(.02,.035,1.2,3,1,true);stem.translate(0,.6,0);parts.push(stem);
+  for(let i=0;i<16;i++){
+    const y=.08+i*.07,az=i*2.4,tilt=.95-i*.025,len=.5-i*.012;
+    const d=new THREE.Vector3(Math.cos(az)*Math.sin(tilt),Math.cos(tilt),Math.sin(az)*Math.sin(tilt));
+    const n=new THREE.ConeGeometry(.035,len,3,1,true);n.translate(0,len/2,0);
+    q.setFromUnitVectors(UP,d);m.compose(new THREE.Vector3(0,y,0),q,one);n.applyMatrix4(m);parts.push(n);
+  }
+  return mergeGeometries(parts);
+})();
+const needleMesh=new THREE.InstancedMesh(NG,new THREE.MeshStandardMaterial({roughness:.8,side:THREE.DoubleSide}),needles.length);
+needles.forEach((m,i)=>{needleMesh.setMatrixAt(i,m);needleMesh.setColorAt(i,needleCol[i]);});
+scene.add(needleMesh);
+const bulbMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.15,8,6),new THREE.MeshBasicMaterial(),bulbs.length);
+bulbs.forEach((b,i)=>{_s.setScalar(b.size);TM.compose(b.p,_q.identity(),_s);bulbMesh.setMatrixAt(i,TM);bulbMesh.setColorAt(i,new THREE.Color(1,1,1));});
+scene.add(bulbMesh);
+const bulbArr=bulbMesh.instanceColor.array;
+const berryMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.1,10,8),new THREE.MeshStandardMaterial({color:0xa77ad9,roughness:.35}),berries.length);
+berries.forEach((b,i)=>{_s.setScalar(b.s);TM.compose(b.p,_q.identity(),_s);berryMesh.setMatrixAt(i,TM);});
+scene.add(berryMesh);
+
+// ---------- lighting ----------
+scene.add(new THREE.HemisphereLight(0xffd6a8,0x2a1408,.6));
+const moon=new THREE.DirectionalLight(0x8fb0ff,.35);moon.position.set(20,30,-20);scene.add(moon);
+for(const [x,y,z,i,d] of[[TREE.x-1,4,TREE.z+7,20,18],[TREE.x-2,10,TREE.z+7,26,22],[0,15,0,45,30],[-3,5,5,12,16]]){
+  const l=new THREE.PointLight(0xffc48a,i,d,1.4);l.position.set(x,y,z);scene.add(l);
+}
+
+// things the camera should not pass through
+const camBlockers=scene.children.filter(o=>!o.userData.out&&(o.isGroup||(o.isMesh&&!o.isInstancedMesh&&o.material.fog!==false)));
+const ray=new THREE.Raycaster();
+
+// ---------- the walker: small, round and cute ----------
+const walker=new THREE.Group(),body=new THREE.Group();walker.add(body);scene.add(walker);
+const skin=new THREE.MeshStandardMaterial({color:0xd39a76,roughness:.7});
+const flannel=new THREE.MeshStandardMaterial({map:flannelTex,roughness:.95,emissive:0x180c2c});
+const jeans=new THREE.MeshStandardMaterial({color:0x4a6390,roughness:.9});
+const bootM=new THREE.MeshStandardMaterial({color:0x7a4a2a,roughness:.6});
+const knit=new THREE.MeshStandardMaterial({color:0xf0b93e,roughness:1,emissive:0x2a1c04});
+const eyeM=new THREE.MeshBasicMaterial({color:0x1a1210});
+const cheekM=new THREE.MeshStandardMaterial({color:0xe0705f,roughness:.9});
+const legs=[-1,1].map(s=>{
+  const p=new THREE.Group();p.position.set(s*.09,.27,0);body.add(p);
+  mesh(new THREE.CapsuleGeometry(.07,.08,4,10),jeans,0,-.1,0,p);
+  mesh(new RoundedBoxGeometry(.14,.11,.2,3,.05),bootM,0,-.213,.035,p);
+  return p;
+});
+// oversized flannel
+mesh(new THREE.CylinderGeometry(.15,.24,.36,20),flannel,0,.45,0,body);
+mesh(new THREE.SphereGeometry(.15,20,10,0,TAU,0,Math.PI/2),flannel,0,.63,0,body);
+const arms=[-1,1].map(s=>{
+  const p=new THREE.Group();p.position.set(s*.17,.62,0);p.rotation.z=s*.35;body.add(p);
+  mesh(new THREE.CapsuleGeometry(.062,.14,4,10),flannel,0,-.11,0,p);
+  mesh(new THREE.SphereGeometry(.063,12,10),knit,0,-.25,0,p);
+  return p;
+});
+// big round head, scarf and bobble hat
+mesh(new THREE.TorusGeometry(.13,.065,10,22),M.cream,0,.69,0,body).rotation.x=Math.PI/2;
+mesh(new THREE.SphereGeometry(.27,28,22),skin,0,.95,0,body);
+for(const s of[-1,1]){
+  mesh(new THREE.SphereGeometry(.034,12,10),eyeM,s*.095,.95,.248,body);
+  mesh(new THREE.SphereGeometry(.009,6,6),M.bulb,s*.095+.012,.963,.279,body);
+  mesh(new THREE.SphereGeometry(.045,10,8),cheekM,s*.165,.88,.198,body).scale.set(1,.65,.4);
+}
+const hat=new THREE.Group();hat.position.set(0,1,-.012);hat.rotation.x=-.22;body.add(hat);
+mesh(new THREE.SphereGeometry(.285,28,14,0,TAU,0,Math.PI/2),knit,0,0,0,hat);
+mesh(new THREE.TorusGeometry(.275,.045,10,30),M.cream,0,.01,0,hat).rotation.x=Math.PI/2;
+mesh(new THREE.SphereGeometry(.095,14,12),M.cream,0,.33,0,hat);
+const glow=new THREE.PointLight(0xffd2a0,1.6,4,1.5);scene.add(glow);
+
+// ---------- the staircase: it winds up around the tree ----------
+const STAIR={top:9,turns:2,a0:Math.PI,w:1};
+const coneR=y=>4.7*Math.min(1,Math.max(0,1-(y-1)/13.8));
+function stairAt(t){
+  const y=t*STAIR.top,a=STAIR.a0-t*STAIR.turns*TAU,r=coneR(y)+.75;
+  return{x:TREE.x+Math.cos(a)*r,y,z:TREE.z+Math.sin(a)*r,a,r};
+}
+{
+  const oak=new THREE.MeshStandardMaterial({color:0x9a6a40,roughness:.6});
+  const n=64,treadGeo=new THREE.BoxGeometry(STAIR.w,.08,1);
+  const outer=[],inner=[];
+  for(let i=0;i<n;i++){
+    const p=stairAt((i+.5)/n),run=STAIR.turns*TAU*(p.r+STAIR.w/2)/n;
+    const m=mesh(treadGeo,oak,p.x,(i+1)*STAIR.top/n-.04,p.z);
+    m.rotation.y=-p.a;m.scale.z=run*1.04;
+  }
+  for(let i=0;i<=200;i++){
+    const t=i/200,p=stairAt(t),c=Math.cos(p.a),s=Math.sin(p.a),h=STAIR.w/2-.04;
+    outer.push(new THREE.Vector3(p.x+c*h,p.y,p.z+s*h));
+    inner.push(new THREE.Vector3(p.x-c*h,p.y,p.z-s*h));
+  }
+  const tube=(pts,dy,r,mat)=>mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(v=>v.clone().setY(v.y+dy))),400,r,8),mat,0,0,0);
+  tube(outer,.85,.045,M.gold);tube(outer,-.06,.07,M.mantel);tube(inner,-.06,.07,M.mantel);
+  for(let i=0;i<=200;i+=4){
+    const v=outer[i];
+    mesh(new THREE.CylinderGeometry(.025,.025,.85,6),M.trim,v.x,v.y+.42,v.z);
+    if(i%20===0&&v.y>.3)mesh(new THREE.CylinderGeometry(.06,.07,v.y,8),M.mantel,v.x,v.y/2,v.z);
+  }
+  for(let i=6;i<200;i+=12){
+    const v=outer[i],a=stairAt(i/200).a;
+    bow(v.x+Math.cos(a)*.08,v.y+.8,v.z+Math.sin(a)*.08,.34,Math.atan2(Math.cos(a),Math.sin(a)),M.purple);
+  }
+  const top=stairAt(1);
+  const land=mesh(new THREE.CylinderGeometry(.75,.75,.08,24),oak,top.x,STAIR.top-.04,top.z);
+}
+
+// ---------- wishes: each one is a small light ----------
+const KEY='fse-wishes';
+const MAXW=3000;
+const wishMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.055,10,8),new THREE.MeshBasicMaterial({color:new THREE.Color(1.7,1.3,.22)}),MAXW);
+wishMesh.frustumCulled=false;wishMesh.count=0;scene.add(wishMesh);
+// ---------- shared wishes and socks ----------
+
+const COUNTRIES='AF AL DZ AR AM AU AT AZ BH BD BY BE BZ BJ BT BO BA BW BR BN BG BF BI KH CM CA CV CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MR MU MX MD MC MN ME MA MZ MM NA NP NL NZ NI NE NG KP MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RO RU RW WS SM SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VE VN YE ZM ZW'.split(' ');
+const names=new Intl.DisplayNames(['en'],{type:'region'});
+const countryName=c=>COUNTRIES.includes(c)?names.of(c):'';
+for(const [c,n] of COUNTRIES.map(c=>[c,names.of(c)]).sort((a,b)=>a[1].localeCompare(b[1]))){
+  const o=document.createElement('option');o.value=c;o.textContent=n;$('country').appendChild(o);
+}
+try{$('country').value=localStorage.getItem('fse-country')||'';}catch(e){}
+
+let db=null,myId=null,shared=[],sockDocs={},mySocks=new Set();
+const readLocal=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v:[];}catch(e){return[];}};
+const writeLocal=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+// data from other people is checked before it is drawn
+// the stairs pass each side of the tree twice; move a light above or below them so it stays in sight
+function clearOfStairs(p){
+  const dx=p[0]-TREE.x,dz=p[2]-TREE.z;
+  let a=Math.atan2(dz,dx);
+  // the tall support poles stand every 72 degrees; keep a little to one side of them
+  const step=TAU/5,off=(((a-STAIR.a0)%step)+step*1.5)%step-step/2,beside=Math.abs(off)<.169;
+  if(beside)a+=(off<0?-.17:.17)-off;
+  const turn=1/STAIR.turns,t0=((((STAIR.a0-a)/(STAIR.turns*TAU))%turn)+turn)%turn;
+  const k=Math.abs(p[0]*13.7+p[2]*7.3)%1;
+  let y=p[1];
+  for(let i=0;i<STAIR.turns;i++){
+    const ys=(t0+i*turn)*STAIR.top,low=ys-.7,high=ys+1.5;
+    if(y<=low||y>=high)continue;
+    y=(y-low<high-y&&low-k*.6>=1.1)?low-k*.6:high+k*.9;
+  }
+  if(y===p[1]&&!beside)return p;
+  const r=coneR(y)+.18;
+  return[TREE.x+Math.cos(a)*r,y,TREE.z+Math.sin(a)*r];
+}
+function clean(id,d){
+  if(!d||typeof d.text!=='string'||!d.text.trim()||!Array.isArray(d.p)||d.p.length!==3||!d.p.every(Number.isFinite))return null;
+  return{id,text:d.text.slice(0,1200),to:typeof d.to==='string'?d.to.slice(0,60):'',from:typeof d.from==='string'?d.from.slice(0,60):'',country:typeof d.country==='string'?d.country:'',p:clearOfStairs(d.p)};
+}
+let local=readLocal(KEY).map(w=>w&&clean(w.id,w)).filter(Boolean); // only on this device
+mySocks=new Set(readLocal('fse-socks').filter(x=>typeof x==='string'));
+let wishes=[];
+// which lights were hung from this device
+const myWishes=new Set([...readLocal('fse-mine'),...local.map(w=>w.id)]);
+const myList=()=>wishes.filter(w=>myWishes.has(w.id)).sort((a,b)=>a.id<b.id?1:-1); // newest first
+function mineUI(){
+  const n=myList().length;
+  $('mine').querySelector('b').textContent=n||'';
+  $('mine').querySelector('span').textContent=n>1?'Find my wishes':'Find my wish';
+}
+const socksOf=id=>{
+  let n=0,mine=false;
+  for(const [who,ids] of Object.entries(sockDocs))if(ids.includes(id)){n++;if(who===myId)mine=true;}
+  return n+(mySocks.has(id)&&!mine?1:0);
+};
+function redraw(){
+  const have=new Set(shared.map(w=>w.id));
+  wishes=[...shared,...local.filter(w=>!have.has(w.id))].slice(0,MAXW);
+  wishMesh.count=wishes.length;
+  const q=new THREE.Quaternion(),v=new THREE.Vector3(),sc=new THREE.Vector3();
+  wishes.forEach((w,i)=>{
+    // a warmer wish glows a little larger
+    sc.setScalar(1+Math.min(.5,Math.log2(1+socksOf(w.id))*.12));
+    TM.compose(v.set(...w.p),q,sc);wishMesh.setMatrixAt(i,TM);
+  });
+  wishMesh.instanceMatrix.needsUpdate=true;
+  pill();if(reading&&!$('note').hidden)sockUI();
+}
+async function connect(){
+  try{
+    db=await window.claude?.use('db');
+    if(!db)return;
+    const user=await window.claude.use('user');
+    myId=user?await user.id():null;
+    db.collection('wishes').limit(1000).onSnapshot(s=>{shared=s.docs.map(d=>clean(d.id,d.data())).filter(Boolean);redraw();},()=>{});
+    db.collection('socks').limit(1000).onSnapshot(s=>{
+      sockDocs={};for(const d of s.docs){const ids=d.data()?.ids;if(Array.isArray(ids))sockDocs[d.id]=ids;}
+      redraw();
+    },()=>{});
+  }catch(e){db=null;}
+}
+// returns true when everyone can see it
+async function keepWish(w){
+  local.push(w);writeLocal(KEY,local);redraw();
+  if(!db)return false;
+  try{
+    await db.doc('wishes/'+w.id).set({text:w.text,to:w.to,from:w.from,country:w.country,p:w.p,t:Date.now()});
+    return true;
+  }catch(e){return false;}
+}
+let sockQueue=Promise.resolve();
+function giveSock(w){
+  if(mySocks.has(w.id)||(myId&&sockDocs[myId]?.includes(w.id)))return;
+  mySocks.add(w.id);writeLocal('fse-socks',[...mySocks]);redraw();chime();
+  if(!db||!myId)return;
+  sockQueue=sockQueue.then(async()=>{
+    const ref=db.doc('socks/'+myId),snap=await ref.get();
+    const old=snap.exists&&Array.isArray(snap.data().ids)?snap.data().ids:[];
+    await ref.set({ids:[...new Set([...old,...mySocks])].slice(-2000)});
+  }).catch(()=>{$('notesmall').textContent='Your sock is saved on this device only. You may have view-only access.';});
+}
+
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:new THREE.Color(1.3,1,.3),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));
+halo.visible=false;scene.add(halo);
+const nearGlow=new THREE.PointLight(0xffc870,0,5,1.5);scene.add(nearGlow);
+
+// the envelope the walker carries
+const envelope=new THREE.Group();envelope.visible=false;body.add(envelope);
+envelope.position.set(0,.55,.34);
+box(.3,.2,.025,new THREE.MeshStandardMaterial({color:0xf6ecd8,roughness:.8,emissive:0x4a3c20}),0,0,0,envelope);
+{
+  const f=new THREE.Shape();f.moveTo(-.15,.1);f.lineTo(0,-.015);f.lineTo(.15,.1);f.closePath();
+  const m=new THREE.MeshBasicMaterial({color:0xd9c7a0,side:THREE.DoubleSide});
+  mesh(new THREE.ShapeGeometry(f),m,0,0,.014,envelope);mesh(new THREE.ShapeGeometry(f),m,0,0,-.014,envelope);
+  mesh(new THREE.SphereGeometry(.028,10,8),M.purple,0,-.01,.016,envelope);
+}
+
+let task=null,reading=null; // what the walker is doing, and the wish being read
+// exploring the stairs on your own: null on the floor, else 0 (bottom) to 1 (top)
+let stairU=null,stairYaw=0;
+function stairButtons(){
+  const walking=mode==='walk',foot=stairAt(0);
+  $('climbup').hidden=!(walking&&stairU===null&&Math.hypot(pos.x-foot.x,pos.z-foot.z)<2.4);
+  $('climbdown').hidden=$('stairhint').hidden=!(walking&&stairU!==null);
+  if(!$('climbup').hidden||stairU!==null)$('hint').classList.add('gone');
+}
+function stepOff(){
+  const foot=stairAt(0);stairU=null;pos.set(foot.x-.9,0,foot.z);
+  camYaw=Math.atan2(pos.x-TREE.x,pos.z-TREE.z)+.25;camPitch=.16;setUI();
+}
+$('climbup').addEventListener('click',()=>{
+  stairU=.02;placeOnStair(stairU);stairYaw=camYaw;camPitch=.1;face=Math.atan2(Math.sin(stairAt(stairU).a),-Math.cos(stairAt(stairU).a));setUI();
+});
+$('climbdown').addEventListener('click',stepOff);
+const busy=()=>mode!=='walk';
+const others=()=>wishes.filter(w=>!myWishes.has(w.id));
+function pill(){
+  mineUI();
+  const n=wishes.length;
+  $('count').querySelector('b').textContent=others().length||'';
+  $('count').setAttribute('aria-label',`Read a stranger's wish. ${others().length} on the tree`);
+}
+function setUI(){
+  const walking=mode==='walk';
+  mineUI();
+  $('dock').hidden=!walking;stairButtons();
+  $('skip').hidden=!(mode==='tostairs'||mode==='climb'||mode==='down');
+  if(touch)joyEl.hidden=!walking;
+}
+
+// --- writing ---
+$('pet').addEventListener('click',()=>{petAsked=true;});
+$('hi').addEventListener('click',mithuSays);
+$('belly').addEventListener('click',()=>{rubAsked=true;});
+const about=open=>{$('about').hidden=!open;keys.clear();if(open)$('aboutclose').focus();};
+$('aboutbtn').addEventListener('click',()=>about(true));
+$('aboutclose').addEventListener('click',()=>about(false));
+addEventListener('keydown',e=>{if(e.code==='Escape')about(false);});
+const SELF=/\b(for (me|myself)|i wish (that )?i|i want|i hope (that )?i|i need|i would like|i'd like|give me|my own)\b/i;
+const words=s=>(s.trim().match(/\S+/g)||[]).length;
+// examples shown faintly in the empty letter; they are never sent
+const EXAMPLES=[
+  ['someone eating lunch alone','I hope someone pulls up a chair beside you. May the talk be easy and the laughs come quickly.','a fellow daydreamer'],
+  ['the person who drives the early bus','May your tea stay hot and your road stay clear. I hope somebody says thank you and means it.','a sleepy passenger'],
+  ['my neighbour across the hall','I wish you slow mornings and a kitchen that smells like something good. I hope this week surprises you kindly.','next door'],
+  ['a student far from home','May you find a friend who saves you a seat. I hope the new place starts to feel like yours.','someone who has been there'],
+  ['anyone reading this','I wish you one small, lovely thing today. A warm drink, a good song, a message from someone you miss.','a stranger on your side'],
+  ['every grandparent with stories to tell','May someone ask you for your favourite one. I hope they stay for the whole thing.','a good listener'],
+  ['the night shift','May the hours be gentle and the coffee be strong. I hope your bed is soft when you get to it.','someone who slept well thanks to you'],
+  ['someone starting a new job','I hope somebody shows you where the good mugs are. May your first week end with you feeling glad you came.'],
+  ['the baker who is up before everyone','May your ovens behave and your feet not ache. I hope someone tells you the bread was wonderful.'],
+  ['a tired new parent','I wish you one long nap and a warm meal eaten sitting down. You are doing better than you think.'],
+  ['someone learning something hard','I hope it clicks for you on an ordinary afternoon. May you be proud of every small step on the way.'],
+  ['the person who waters the plants at work','May something you care for bloom when you least expect it. I hope somebody notices how much you do.'],
+  ['a friend I have not called in a while','I hope life has been gentle with you. May we laugh like no time has passed.'],
+  ['whoever needs it today','I wish you a kind message, an easy evening and a really good sleep. Tomorrow can wait until tomorrow.'],
+];
+let example=Math.floor(Math.random()*EXAMPLES.length);
+function showExample(){
+  const [to,text]=EXAMPLES[example++%EXAMPLES.length];
+  $('to').placeholder=to;$('text').placeholder=text;
+}
+function openLetter(){
+  showExample();
+  mode='write';setUI();keys.clear();$('hint').classList.add('gone');
+  $('note').hidden=true;
+  $('sheet').className='';$('envsvg').hidden=true;$('write').hidden=false;$('warn').textContent='';
+  $('text').focus();
+}
+function closeLetter(){$('write').hidden=true;mode='walk';setUI();}
+$('make').addEventListener('click',openLetter);
+$('cancel').addEventListener('click',closeLetter);
+$('text').addEventListener('input',()=>{$('words').textContent=`${words($('text').value)} / 150 words`;$('warn').textContent='';});
+$('letter').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(mode!=='write')return;
+  const text=$('text').value.trim(),to=$('to').value.trim(),country=$('country').value;
+  try{localStorage.setItem('fse-country',country);}catch(e){}
+  const warn=m=>{$('warn').textContent=m;$('text').focus();};
+  if(!text)return warn('Write your wish first.');
+  if(words(text)>150)return warn('Please keep it to 150 words.');
+  if(SELF.test(text))return warn('This sounds like a wish for you. Who else could it be for? Turn it toward someone else.');
+  mode='seal';setUI();
+  const go=()=>{
+    $('write').hidden=true;$('text').value='';$('to').value='';$('words').textContent='0 / 150 words';
+    startWish({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text,to,from:'',country});
+  };
+  if(reduce)return go();
+  $('sheet').className='fold';
+  setTimeout(()=>{$('sheet').className='gonefold';$('envsvg').hidden=false;},800);
+  setTimeout(go,2100);
+});
+
+// --- carrying it up ---
+function startWish(w){
+  if(stairU!==null){const foot=stairAt(0);pos.set(foot.x-.9,0,foot.z);stairU=null;}
+  // hang it where the stair faces the room
+  const [a,b]=Math.random()<.35?[.05,.27]:[.48,.77];
+  task={w,u:0,end:a+Math.random()*(b-a),time:0,hung:false};
+  envelope.visible=true;mode='tostairs';setUI();
+  if(reduce)arrive();
+}
+function placeOnStair(u){const p=stairAt(u);pos.set(p.x,p.y,p.z);return p;}
+function arrive(){
+  task.u=task.end;const p=placeOnStair(task.u);
+  // the wish floats from their hands to a branch somewhere nearby
+  const y=clamp(p.y+.3+Math.random()*2.2,1.1,11),a=p.a+(Math.random()-.5)*1.5,r=coneR(y)+.18;
+  task.w.p=clearOfStairs([TREE.x+Math.cos(a)*r,y,TREE.z+Math.sin(a)*r]);
+  face=Math.atan2(task.w.p[0]-p.x,task.w.p[2]-p.z);
+  task.time=0;admireYaw=camYaw;mode='hang';envelope.visible=true;setUI();
+}
+$('skip').addEventListener('click',()=>{
+  if(mode==='tostairs'||mode==='climb')arrive();
+  else if(mode==='down'){const p=stairAt(0);pos.set(p.x-.5,0,p.z+.6);finish();}
+});
+function finish(){
+  pos.y=0;task=null;envelope.visible=false;mode='walk';setUI();
+  camYaw=Math.atan2(pos.x-TREE.x,pos.z-TREE.z)+.25;camPitch=.16;camDist=4.8;
+  $('hint').textContent='Stay a while: hear Mithu, play with Chofi, pet Yuki, or just walk.';showHint();
+}
+const SOCK='<svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path d="M10 3h13v14l-9 9.5c-3 3-8 2.6-9.3-1.200-1-3 0-4.800 2.300-6.800l3-2.700z" fill="#b58be8"/><path d="M10 3h13v6H10z" fill="#fff4e2"/><path d="M10 5h13M10 7h13" stroke="#d9a441" stroke-width=".8"/><path d="M16.500 19.500l-3.600-3.400c-2-2 .7-4.9 2.700-2.800l.9.900.9-.9c2-2.100 4.7.8 2.700 2.800z" fill="#e8668a"/><path d="M5 24c2 .5 4 2.500 4.500 4.700" stroke="#fff4e2" stroke-width="2.4" fill="none"/></svg>';
+let warmPulse=0;
+function sockUI(){
+  const n=socksOf(reading.id),given=mySocks.has(reading.id)||(myId&&sockDocs[myId]?.includes(reading.id));
+  $('socks').textContent=n===0?(myWishes.has(reading.id)?'No socks yet.':'Be the first to warm this little light.'):n===1?'1 person is keeping this wish warm.':`${n} people are keeping this wish warm.`;
+  $('sock').innerHTML=SOCK+(given?"<span>You're keeping it warm</span>":'<span>Warm this wish</span>');
+  $('sock').disabled=!!given;
+}
+function showNote(w,mine){
+  reading=w;
+  const own=!mine&&myWishes.has(w.id),list=own?myList():[],at=list.findIndex(x=>x.id===w.id);
+  $('noteto').textContent=w.to?`To: ${w.to}`:'';
+  $('notefrom').textContent=countryName(w.country);
+  $('notetext').textContent=w.text;
+  $('notehead').textContent=mine?'Your wish is a light now':own?(list.length>1?`Your wish ${at+1} of ${list.length}`:'Your wish'):'A wish for someone else';
+  $('notesmall').textContent=mine?'Bookmark this page to find it again.':'';
+  $('down').textContent=mine?'Walk back down':'Close';
+  $('sock').hidden=$('sockhint').hidden=mine||own;$('socks').hidden=mine;
+  if(!mine)sockUI();
+  $('another').hidden=mine||own||others().length<2;
+  $('prev').hidden=$('next').hidden=!own||list.length<2;
+  $('note').hidden=false;
+}
+// step through your own lights
+function stepMine(by){
+  const list=myList(),i=list.findIndex(x=>x.id===reading.id);
+  if(list.length){readWish(list[(i+by+list.length)%list.length]);warmPulse=1;}
+}
+$('prev').addEventListener('click',()=>stepMine(-1));
+$('next').addEventListener('click',()=>stepMine(1));
+$('mine').addEventListener('click',()=>{
+  const list=myList();if(mode!=='walk')return;
+  if(list.length){readWish(list[0]);warmPulse=1;}else tell('You have no wish on the tree yet. Tap Make a wish.');
+});
+$('sock').addEventListener('click',()=>{if(reading){giveSock(reading);warmPulse=1;sockUI();}});
+$('another').addEventListener('click',()=>{
+  const rest=others().filter(w=>w.id!==reading.id);
+  if(rest.length)readWish(rest[Math.floor(Math.random()*rest.length)]);
+});
+$('down').addEventListener('click',()=>{
+  $('note').hidden=true;halo.visible=false;nearGlow.intensity=0;
+  if(mode==='admire'){mode='down';setUI();if(reduce){const p=stairAt(0);pos.set(p.x,0,p.z+.6);finish();}}
+  else if(mode==='reading'){mode='walk';reading=null;if(backView)[camYaw,camPitch,camDist]=backView;setUI();}
+});
+
+function moveCamera(tx,ty,tz,lx,ly,lz,dt){
+  camera.position.lerp(tmpA.set(tx,ty,tz),Math.min(1,dt*3));
+  look.lerp(tmpB.set(lx,ly,lz),Math.min(1,dt*5));
+  camera.lookAt(look);
+}
+const tmpA=new THREE.Vector3(),tmpB=new THREE.Vector3(),look=new THREE.Vector3();
+// a viewpoint straight out from the tree, kept inside the room
+function outside(p,dist){
+  const c=Math.cos(p.a),s=Math.sin(p.a);
+  let d=p.r+dist;
+  while(d>p.r+.9&&(Math.abs(TREE.x+c*d)>RW-.3||TREE.z+s*d<ZB+.25||TREE.z+s*d>ZF-.3))d-=.2;
+  return{x:clamp(TREE.x+c*d,-RW+.3,RW-.3),z:clamp(TREE.z+s*d,ZB+.25,ZF-.3),lost:p.r+dist-d};
+}
+
+function wishUpdate(dt,t){
+  let speed=0;
+  if(mode==='tostairs'){
+    const s=stairAt(0),dx=s.x-pos.x,dz=s.z+.25-pos.z,d=Math.hypot(dx,dz);
+    task.time+=dt;
+    if(d<.15||task.time>12){mode='climb';setUI();}
+    else{
+      const before=pos.clone(),v=Math.min(d,3*dt);
+      pos.x+=dx/d*v;pos.z+=dz/d*v;
+      // slide round the foot of the tree rather than through it
+      const ex=pos.x-TREE.x,ez=pos.z-TREE.z,e=Math.hypot(ex,ez);
+      if(e<6.05&&d>1.2){pos.x=TREE.x+ex/e*6.05;pos.z=TREE.z+ez/e*6.05;const side=ez>0?1:-1;pos.x-=ez/e*v*side*.6;pos.z+=ex/e*v*side*.6;}
+      speed=3;face+=angDiff(face,Math.atan2(pos.x-before.x,pos.z-before.z))*Math.min(1,dt*10);
+    }
+  }else if(mode==='climb'||mode==='down'){
+    const up=mode==='climb',here=stairAt(task.u),v=up?2.8:4;
+    const du=v*dt/Math.hypot(STAIR.turns*TAU*here.r,STAIR.top);
+    task.u=up?Math.min(task.end,task.u+du):Math.max(0,task.u-du);
+    const before=pos.clone();placeOnStair(task.u);
+    face+=angDiff(face,Math.atan2(pos.x-before.x,pos.z-before.z))*Math.min(1,dt*10);
+    speed=v*.8;
+    if(up&&task.u>=task.end)arrive();
+    else if(!up&&task.u<=0){pos.z+=.6;finish();return;}
+  }else if(mode==='hang'){
+    task.time+=dt;
+    const k=Math.min(1,task.time/2.2);
+    arms.forEach((a,i)=>{a.rotation.x=-2.3*Math.min(1,k*2);a.rotation.z=(i?1:-1)*.35;});
+    // the envelope leaves the hands, rises to the branch and turns into light
+    const local=body.worldToLocal(tmpA.set(...task.w.p));
+    envelope.position.set(0,.55,.34).lerp(local,ease(Math.max(0,(k-.35)/.65)));
+    envelope.scale.setScalar(1-.8*Math.max(0,(k-.7)/.3));
+    if(k>=1){
+      envelope.visible=false;envelope.scale.setScalar(1);envelope.position.set(0,.55,.34);
+      const mine=task.w;
+      myWishes.add(mine.id);writeLocal('fse-mine',[...myWishes]);
+      keepWish(mine).then(ok=>{if(task&&task.w===mine&&!ok)$('notesmall').textContent='Only you can see it for now: it is saved on this device.';});chime();
+      try{history.replaceState(null,'','#w-'+task.w.id);}catch(e){}
+      halo.position.set(...task.w.p);halo.visible=true;nearGlow.position.set(...task.w.p);
+      task.time=0;mode='admire';showNote(task.w,true);setUI();
+    }
+  }
+  if(mode==='admire'&&task){
+    task.time+=dt;
+    const bloom=Math.max(0,1-task.time/1.6);
+    halo.scale.setScalar(.35+1.6*bloom+(reduce?0:Math.sin(t*3)*.03));
+    nearGlow.intensity=.3+2.5*bloom;
+  }
+  if(mode!=='hang'&&mode!=='admire')animateWalk(reduce?0:speed,dt,false);
+  walker.position.copy(pos);walker.rotation.y=face;
+  glow.position.set(pos.x+(camera.position.x-pos.x)*.3,pos.y+1.8,pos.z+(camera.position.z-pos.z)*.3);
+
+  if(mode==='reading'&&reading){
+    warmPulse=Math.max(0,warmPulse-dt*.7);halo.scale.setScalar(.8+1.4*warmPulse);nearGlow.position.set(...reading.p);nearGlow.intensity=.4+2.6*warmPulse;
+    // fly over to the light so it can be seen above the note
+    const w=reading.p,dx=w[0]-TREE.x,dz=w[2]-TREE.z,o=outside({a:Math.atan2(dz,dx)-angDiff(readYaw,camYaw),r:Math.hypot(dx,dz)},camDist*.88);
+    moveCamera(o.x,Math.max(.6,w[1]+.7+(camPitch-readPitch)*4+o.lost*.5),o.z,w[0],w[1]-.95,w[2],dt);
+    return;
+  }
+  if(mode==='tostairs'||mode==='walk'||!task)return;
+  const u=task.u;
+  if(mode==='admire'){
+    // look from beside the light, on the far side from the walker's head
+    const w=task.w.p,dx=w[0]-TREE.x,dz=w[2]-TREE.z,la=Math.atan2(dz,dx);
+    const side=Math.sin(la-stairAt(task.end).a)<0?-1:1;
+    const o=outside({a:la+side*.55-angDiff(admireYaw,camYaw),r:Math.hypot(dx,dz)},3.8);
+    moveCamera(o.x,w[1]+.9+o.lost*.5,o.z,w[0],w[1]-.55,w[2],dt);
+  }else if(u!==null){
+    const p=stairAt(u),o=outside(p,4.6);
+    moveCamera(o.x,pos.y+1.9+o.lost*.6,o.z,pos.x,pos.y+.9,pos.z,dt);
+  }
+}
+
+// --- reading a light: tap it ---
+function lightAt(x,y){
+  let best=null,bd=28;
+  for(const w of wishes){
+    if((w.p[0]-TREE.x)*(camera.position.x-TREE.x)+(w.p[2]-TREE.z)*(camera.position.z-TREE.z)<-4)continue; // behind the tree
+    tmpB.set(...w.p).project(camera);
+    if(tmpB.z>1)continue;
+    const d=Math.hypot((tmpB.x+1)/2*innerWidth-x,(1-tmpB.y)/2*innerHeight-y);
+    if(d<bd){bd=d;best=w;}
+  }
+  return best;
+}
+let readYaw=0,readPitch=0,admireYaw=0,backView=null;
+function readWish(w){
+  if(mode!=='reading')backView=[camYaw,camPitch,camDist];
+  readYaw=camYaw;readPitch=camPitch;
+  mode='reading';setUI();
+  halo.position.set(...w.p);halo.scale.setScalar(.8);halo.visible=true;
+  showNote(w,false);
+}
+let downAt=null;
+renderer.domElement.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];});
+renderer.domElement.addEventListener('pointerup',e=>{
+  if(!downAt||(mode!=='walk'&&mode!=='reading')||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>6)return;
+  const w=lightAt(e.clientX,e.clientY);
+  if(w){readWish(w);return;}
+});
+// the same, without a pointer
+$('count').addEventListener('click',()=>{const list=others();if(mode!=='walk')return;
+  if(list.length)readWish(list[Math.floor(Math.random()*list.length)]);
+  else tell("No wishes from strangers yet. Yours could be the first light they read.");});
+addEventListener('keydown',e=>{if(e.code==='Escape'){if(mode==='write')closeLetter();else if(mode==='reading')$('down').click();}});
+
+function chime(){
+  if(!ac||!soundOn)return;
+  [659,988,1319].forEach((f,i)=>{
+    const t=ac.currentTime+i*.12,o=ac.createOscillator(),g=ac.createGain();
+    o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.4);
+    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.5);
+  });
+}
+
+// ---------- sounds, made in the browser ----------
+let ac=null,soundOn=true;
+function initAudio(){
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    $('sound').hidden=false;
+  }catch(e){ac=null;}
+}
+// each step is one short shake of sleigh bells: several little strikes of many high tones
+const BELL_TONES=[[2367,1],[4875,.37],[5824,.72],[8684,.42],[9762,.65],[10066,.6],[10629,.62],[11004,.53],[15234,.3],[15422,.35],[16934,.3],[17250,.3]];
+let bells=null,bellNo=0;
+function shake(){
+  const rate=ac.sampleRate,buf=ac.createBuffer(1,Math.floor(rate*.26),rate),d=buf.getChannelData(0);
+  const total=BELL_TONES.reduce((a,[,level])=>a+level,0);
+  [0,.022,.045,.07].forEach((start,hit)=>{
+    const from=Math.floor((start+Math.random()*.008)*rate),strength=[.7,1,.8,.45][hit];
+    for(const [hz,level] of BELL_TONES){
+      const step=2*Math.PI*hz*(.99+Math.random()*.02)/rate,phase=Math.random()*6.28,fade=.028+Math.random()*.02;
+      for(let n=from;n<d.length;n++){
+        const age=(n-from)/rate;
+        d[n]+=Math.sin(phase+step*n)*level*strength/total*Math.min(1,age/.004)*Math.exp(-age/fade);
+      }
+    }
+  });
+  for(let n=d.length-400;n<d.length;n++)d[n]*=(d.length-n)/400;
+  return buf;
+}
+function footstep(hurry,soft){
+  if(!ac||!soundOn)return;
+  bells??=[shake(),shake(),shake(),shake()];
+  const src=ac.createBufferSource(),g=ac.createGain();
+  src.buffer=bells[bellNo++%bells.length];src.playbackRate.value=.98+Math.random()*.04;
+  g.gain.value=(hurry?.16:.12)*(soft?.6:1);
+  src.connect(g).connect(ac.destination);src.start();
+}
+$('sound').addEventListener('click',()=>{
+  soundOn=!soundOn;$('sound').setAttribute('aria-pressed',soundOn);
+  $('sound').querySelector('span').textContent=soundOn?'Sound on':'Sound off';
+  $('wave').style.display=soundOn?'':'none';
+  if(soundOn&&ac&&ac.state==='suspended')ac.resume();
+});
+
+// ---------- post ----------
+const composer=new EffectComposer(renderer);
+// smooth edges: the glow passes draw off screen, where the renderer's own antialiasing does not reach
+composer.renderTarget1.samples=composer.renderTarget2.samples=4;
+composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.6,.4,.92));
+composer.addPass(new OutputPass());
+const fit=()=>{camera.aspect=innerWidth/innerHeight;camera.fov=clamp2(2*Math.atan(Math.tan(32*Math.PI/180)/camera.aspect)*180/Math.PI,62,86);camera.updateProjectionMatrix();};
+const clamp2=(v,a,b)=>Math.max(a,Math.min(b,v));
+fit();
+addEventListener('resize',()=>{
+  fit();
+  renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);
+});
+
+// ---------- controls ----------
+const pos=new THREE.Vector3(0,0,ZF-.9),INTRO_TO=new THREE.Vector3(-.2,0,3.8);
+let face=Math.PI,camYaw=.17,camPitch=.1,camDist=4.8,mode='idle',phase=0,lastSin=0;
+const keys=new Set(),joy={x:0,y:0};
+addEventListener('keydown',e=>{if(/BUTTON|INPUT|TEXTAREA/.test(e.target.tagName))return;keys.add(e.code);if(e.code.startsWith('Arrow'))e.preventDefault();});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>keys.clear());
+
+const cvs=renderer.domElement;let drag=null;
+cvs.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY};cvs.setPointerCapture(e.pointerId);});
+cvs.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const sp=e.pointerType==='touch'?.007:.004;
+  camYaw-=(e.clientX-drag.x)*sp;camPitch=Math.max(-.45,Math.min(1.15,camPitch+(e.clientY-drag.y)*sp));
+  drag.x=e.clientX;drag.y=e.clientY;
+});
+const endDrag=e=>{if(drag&&drag.id===e.pointerId)drag=null;};
+cvs.addEventListener('pointerup',endDrag);cvs.addEventListener('pointercancel',endDrag);
+cvs.addEventListener('wheel',e=>{e.preventDefault();camDist=Math.max(2,Math.min(9,camDist*(1+Math.sign(e.deltaY)*.1)));},{passive:false});
+
+const joyEl=$('joy'),knob=$('knob');let joyId=null;
+const joyMove=e=>{
+  const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),mx=r.width/2-14;
+  if(d>mx){dx*=mx/d;dy*=mx/d;}
+  joy.x=dx/mx;joy.y=-dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`;
+};
+joyEl.addEventListener('pointerdown',e=>{joyId=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyMove(e);});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
+const joyEnd=e=>{if(e.pointerId!==joyId)return;joyId=null;joy.x=joy.y=0;knob.style.transform='';};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function collide(p){
+  p.x=clamp(p.x,-RW+.45,RW-.45);p.z=clamp(p.z,ZB+.45,ZF-.45);
+  if(Math.abs(p.x-FX)<1.9&&p.z<FW+1.95)p.z=FW+1.95;
+  for(const b of blocks){const dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz),m=b.r+.25;if(d<m&&d>1e-4){p.x=b.x+dx/d*m;p.z=b.z+dz/d*m;}}
+}
+const onRug=p=>(Math.abs(p.x-FX)<1.9&&Math.abs(p.z-FW-3)<1.3)||Math.hypot(p.x-TREE.x,p.z-TREE.z)<5.5;
+const ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+const angDiff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+
+function animateWalk(speed,dt,hurry){
+  if(speed>.05){
+    phase+=dt*speed*5.2;
+    const s=Math.sin(phase),amp=Math.min(1,speed/2.2)*.65;
+    legs[0].rotation.x=s*amp;legs[1].rotation.x=-s*amp;
+    arms[0].rotation.x=-s*amp*.8;arms[1].rotation.x=s*amp*.8;
+    body.position.y=Math.abs(Math.cos(phase))*.05;
+    body.rotation.z=s*.07;
+    if(lastSin!==0&&Math.sign(s)!==Math.sign(lastSin))footstep(hurry,onRug(pos));
+    lastSin=s;
+  }else{
+    for(const l of[...legs,...arms])l.rotation.x*=.8;
+    body.position.y*=.8;body.rotation.z*=.8;lastSin=0;
+  }
+}
+
+// the walker kneels beside a pet and strokes it with one hand
+let stroke=null;
+const REACH=.47;
+function startStroke(x,z,dur,now){stroke={x,z,dur,t0:now,from:pos.clone()};}
+function standUp(){
+  body.rotation.x=0;body.position.y=0;
+  arms.forEach((a,i)=>{a.rotation.set(0,0,(i?1:-1)*.35);});
+  for(const l of legs)l.rotation.x=0;
+  stroke=null;
+}
+function strokePose(t){
+  if(!stroke)return;
+  const age=t-stroke.t0,left=stroke.dur-age;
+  if(left<=0||mode!=='walk'||stairU!==null||keys.size||joy.x||joy.y){standUp();return;}
+  const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+  const away=Math.atan2(stroke.from.x-stroke.x,stroke.from.z-stroke.z);
+  const step=smooth(age/.45),down=Math.min(smooth((age-.15)/.55),smooth(left/.45));
+  pos.x=stroke.from.x+(stroke.x+Math.sin(away)*REACH-stroke.from.x)*step;
+  pos.z=stroke.from.z+(stroke.z+Math.cos(away)*REACH-stroke.from.z)*step;
+  face+=angDiff(face,away+Math.PI)*Math.min(1,age*.6);
+  const move=reduce?0:Math.sin(age*5)*down;
+  body.rotation.x=.35*down;body.position.y=-.12*down;body.rotation.z=0;body.scale.y=1;
+  arms[1].rotation.set((-1.6+move*.12)*down,0,.35+(-.85+move*.28)*down);
+  arms[0].rotation.set(-.35*down,0,-.35);
+  legs[0].rotation.x=.55*down;legs[1].rotation.x=-1.35*down;
+}
+function stairWalk(go,hurry,dt,t){
+  const before=stairU,v=(hurry?3.8:2.4)*go;
+  if(Math.abs(go)>.05)stairU=Math.min(1,stairU+v*dt/(STAIR.turns*TAU*stairAt(stairU).r));
+  if(stairU<=0&&go<0){stepOff();return;}
+  stairU=Math.max(0,stairU);
+  const p=placeOnStair(stairU),up=Math.atan2(Math.sin(p.a),-Math.cos(p.a));
+  const speed=stairU===before?0:Math.abs(v);
+  if(speed)face+=angDiff(face,go>0?up:up+Math.PI)*Math.min(1,dt*10);
+  animateWalk(reduce?0:speed,dt,hurry);
+  walker.position.copy(pos);walker.rotation.y=face;
+  glow.position.set(pos.x+Math.cos(p.a),pos.y+1.7,pos.z+Math.sin(p.a));
+  // watch from outside the tree; dragging looks around
+  const turn=Math.max(-1.1,Math.min(1.1,angDiff(stairYaw,camYaw)));
+  const o=outside({a:p.a-turn,r:p.r},camDist*.95);
+  moveCamera(o.x,Math.max(.6,pos.y+1.5+camPitch*3+o.lost*.5),o.z,pos.x,pos.y+.9,pos.z,dt||1);
+}
+function oneNearby(){
+  const near=(x,z)=>Math.hypot(pos.x-x,pos.z-z),foot=stairAt(0);
+  const open=[['climbdown',-1],['climbup',near(foot.x,foot.z)],['pet',near(cat.position.x,cat.position.z)],['hi',near(MX,MZ)-2],['belly',near(puppy.position.x,puppy.position.z)]]
+    .filter(([id])=>!$(id).hidden).sort((a,b)=>a[1]-b[1]);
+  for(const [id] of open.slice(1))$(id).hidden=true;
+}
+function update(dt,t){
+  if(mode!=='walk'&&mode!=='intro'&&mode!=='idle'){
+    if(mode!=='write'&&mode!=='seal')wishUpdate(dt,t);
+    return;
+  }
+  let mx=0,mz=0,hurry=false;
+  if(mode==='intro'){
+    const d=INTRO_TO.clone().sub(pos);
+    if(d.length()<.2){mode='walk';showHint();setUI();openFromHash();}
+    else{d.normalize();mx=d.x;mz=d.z;}
+  }else if(mode==='walk'){
+    let f=joy.y,s=joy.x;
+    if(keys.has('KeyW')||keys.has('ArrowUp'))f+=1;
+    if(keys.has('KeyS')||keys.has('ArrowDown'))f-=1;
+    if(keys.has('KeyA')||keys.has('ArrowLeft'))s-=1;
+    if(keys.has('KeyD')||keys.has('ArrowRight'))s+=1;
+    const len=Math.hypot(f,s);if(len>1){f/=len;s/=len;}
+    mx=-Math.sin(camYaw)*f+Math.cos(camYaw)*s;mz=-Math.cos(camYaw)*f-Math.sin(camYaw)*s;
+    hurry=keys.has('ShiftLeft')||keys.has('ShiftRight');
+    if(stairU!==null){stairWalk(Math.max(-1,Math.min(1,f+s)),hurry,dt,t);return;}
+  }
+  let speed=0;const mag=Math.hypot(mx,mz);
+  if(mag>.01){
+    const before=pos.clone(),v=(hurry?3.6:1.9)*Math.min(1,mag)*dt/mag;
+    pos.x+=mx*v;pos.z+=mz*v;
+    collide(pos);
+    speed=pos.distanceTo(before)/Math.max(dt,1e-4);
+    face+=angDiff(face,Math.atan2(mx,mz))*Math.min(1,dt*10);
+  }
+  animateWalk(reduce?0:speed,dt,hurry);
+  if(!reduce&&speed<.05)body.scale.y=1+Math.sin(t*2)*.006;
+  strokePose(t);
+  walker.position.copy(pos);walker.rotation.y=face;
+
+  glow.position.set(pos.x+Math.sin(camYaw),1.7,pos.z+Math.cos(camYaw));
+  // the camera orbits behind the walker and looks a little upward, toward the tree
+  const tgt=new THREE.Vector3(pos.x,1,pos.z),cp=Math.cos(camPitch);
+  const c=new THREE.Vector3(tgt.x+Math.sin(camYaw)*cp*camDist,tgt.y+Math.sin(camPitch)*camDist,tgt.z+Math.cos(camYaw)*cp*camDist);
+  c.x=clamp(c.x,-RW+.3,RW-.3);c.z=clamp(c.z,ZB+.3,ZF-.2);c.y=clamp(c.y,.25,RH-1);
+  const dir=c.clone().sub(tgt),len=dir.length();dir.divideScalar(len);
+  ray.set(tgt,dir);ray.far=len;
+  const hit=ray.intersectObjects(camBlockers,true)[0];
+  if(hit)c.copy(tgt).addScaledVector(dir,Math.max(.6,hit.distance-.2));
+  if(dt===0||hit)camera.position.copy(c);else camera.position.lerp(c,Math.min(1,dt*8));
+  look.set(tgt.x,tgt.y+camDist*.34,tgt.z);camera.lookAt(look);
+}
+function tell(text){$('hint').textContent=text;showHint();}
+let hintTimer=0;
+function showHint(){
+  $('hint').classList.remove('gone');
+  clearTimeout(hintTimer);hintTimer=setTimeout(()=>$('hint').classList.add('gone'),7000);
+}
+function openFromHash(){
+  const w=wishes.find(w=>location.hash==='#w-'+w.id);
+  if(w)readWish(w);
+}
+if(touch)$('hint').textContent='Drag to turn the view · use the circle to walk';
+
+$('enter').addEventListener('click',()=>{
+  initAudio();
+  $('intro').classList.add('gone');$('brand').style.opacity=1;$('aboutbtn').hidden=false;
+  if(reduce){pos.copy(INTRO_TO);face=Math.PI+.3;mode='walk';showHint();setUI();openFromHash();}else mode='intro';
+});
+
+// ---------- loop ----------
+const clock=new THREE.Clock();
+// start sharp; on a slow device step the resolution down a little, never so far that edges turn jagged
+let sharp=renderer.getPixelRatio(),paceFrom=0,paceLast=0,paceCount=0;
+const softFloor=Math.min(sharp,1.5);
+function pace(){
+  const now=performance.now(),paused=now-paceLast>500;paceLast=now;
+  if(paused||mode==='idle'){paceFrom=now;paceCount=0;return;}
+  paceCount++;
+  if(now-paceFrom<2500)return;
+  const fps=paceCount*1000/(now-paceFrom);paceFrom=now;paceCount=0;
+  if(fps<30&&sharp>softFloor){sharp=Math.max(softFloor,sharp-.25);renderer.setPixelRatio(sharp);composer.setPixelRatio(sharp);}
+}
+function frame(){
+  pace();
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  update(dt,t);
+  for(let i=0;i<bulbs.length;i++){
+    const b=bulbs[i],k=2.4*(reduce?1:.65+.35*Math.sin(t*b.sp+b.ph));
+    bulbArr[i*3]=k;bulbArr[i*3+1]=k*(b.warm?.58:.74);bulbArr[i*3+2]=k*(b.warm?.2:.4);
+  }
+  bulbMesh.instanceColor.needsUpdate=true;
+  for(const f of flames){
+    const u=f.userData,w=reduce?1:.75+.35*Math.sin(t*7+u.ph)+.15*Math.sin(t*13.7+u.ph*2);
+    f.scale.set(u.s*.7*w,u.s*1.6*w,1);f.position.y=u.y+(w-1)*.14;
+  }
+  liveCozy(t);
+  livePets(t);
+  stairButtons();
+  oneNearby();
+  fireLight.intensity=reduce?14:13+3*Math.sin(t*9)+2*Math.sin(t*15.3);
+  if(!reduce){
+    for(let i=0;i<SNOW;i++){
+      snowPos[i*3+1]-=snowSpd[i]*dt;snowPos[i*3+2]+=Math.sin(t*.7+i)*.004;
+      if(snowPos[i*3+1]<0)snowPos[i*3+1]=20;
+    }
+    snowGeo.attributes.position.needsUpdate=true;
+  }
+  composer.render();
+  requestAnimationFrame(frame);
+}
+update(0,0);
+// join everything that never moves into one shape per material: far fewer draw calls, so a smoother walk
+function bake(){
+  scene.updateMatrixWorld(true);
+  const moving=new Set([walker,puppy,cat,mithu,envelope]),groups=new Map();
+  const visit=o=>{
+    if(moving.has(o)||!o.visible)return;
+    if(o.isMesh&&!o.isInstancedMesh&&!o.children.length&&!Array.isArray(o.material)&&!o.material.transparent&&o.matrixWorld.determinant()>0){
+      const key=o.material.uuid+Object.keys(o.geometry.attributes).sort()+o.renderOrder;
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(o);
+    }
+    o.children.forEach(visit);
+  };
+  visit(scene);
+  for(const list of groups.values()){
+    if(list.length<2)continue;
+    const one=mergeGeometries(list.map(o=>(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld)));
+    if(!one)continue;
+    const joined=new THREE.Mesh(one,list[0].material);joined.renderOrder=list[0].renderOrder;scene.add(joined);
+    for(const o of list)o.removeFromParent();
+  }
+}
+bake();
+// send the whole room to the graphics card up front, so nothing stalls the first time it comes into view
+function warmUp(){
+  const back=[];
+  scene.traverse(o=>{if(o.isLight)return;back.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false;});
+  composer.render();
+  for(const [o,v,c] of back){o.visible=v;o.frustumCulled=c;}
+  composer.render();
+}
+warmUp();
+requestAnimationFrame(frame);
+redraw();connect();
+$('enter').disabled=false;$('load').textContent=touch?'Drag to turn the view, use the circle to walk.':'Drag to turn the view, walk with W A S D or the arrow keys.';
+}
+</script>
+</body>
+</html>
