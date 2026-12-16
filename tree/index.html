@@ -1830,7 +1830,7 @@ function strokePose(t){
   legs[0].rotation.x=.55*down;legs[1].rotation.x=-1.35*down;
 }
 function stairWalk(go,hurry,dt,t){
-  const before=stairU,v=(hurry?3.8:2.4)*go;
+  const before=stairU,v=(hurry?4.6:3)*go;
   if(Math.abs(go)>.05)stairU=Math.min(1,stairU+v*dt/(STAIR.turns*TAU*stairAt(stairU).r));
   if(stairU<=0&&go<0){stepOff();return;}
   stairU=Math.max(0,stairU);
@@ -1874,7 +1874,7 @@ function update(dt,t){
   }
   let speed=0;const mag=Math.hypot(mx,mz);
   if(mag>.01){
-    const before=pos.clone(),v=(hurry?3.6:1.9)*Math.min(1,mag)*dt/mag;
+    const before=pos.clone(),v=(hurry?4.4:2.4)*Math.min(1,mag)*dt/mag;
     pos.x+=mx*v;pos.z+=mz*v;
     collide(pos);
     speed=pos.distanceTo(before)/Math.max(dt,1e-4);
