@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;background:#0b0705;color:#f5ead8;font:16px/1.5 'N
 h1{font:600 clamp(36px,7vw,60px)/1.05 'Baloo 2','Nunito',system-ui,sans-serif;margin:0 0 14px}
 #intro p.rule{font:600 clamp(20px,3.6vw,26px)/1.25 'Baloo 2','Nunito',system-ui,sans-serif;color:#ffd58a;margin:0 0 10px}
 #intro p{font-size:17px;color:#ead9bd;margin:0 0 28px}
-#intro p:has(+ p.tree){margin-bottom:12px}
+#intro p:has(+ p.tree),#intro p:has(+ p + p.tree){margin-bottom:12px}
 #intro small{display:block;margin-top:18px;font-size:14px;color:#bfa98a}
 button{font:600 17px 'Nunito',system-ui,sans-serif;background:#f2b950;color:#2a1606;border:0;border-radius:999px;padding:14px 34px;min-height:48px;cursor:pointer}
 button:hover{background:#ffcb6b}
@@ -37,6 +37,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #about h2{font:600 28px/1.15 'Baloo 2','Nunito',system-ui,sans-serif;margin:0 0 8px}
 #about h3{font:600 18px/1.3 'Baloo 2','Nunito',system-ui,sans-serif;margin:18px 0 4px}
 #about p{margin:0}
+#about h2 + p + p{margin-top:12px}
 #about ul{margin:6px 0 18px;padding-left:20px}
 #about button{background:#5b3a8c;color:#fff4e2;font-size:15px;padding:12px 28px;margin-top:22px}
 #purr{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);font-family:'Baloo 2','Nunito',system-ui,sans-serif;font-size:20px;color:#ffd1e1;text-shadow:0 1px 8px #000;pointer-events:none}
@@ -119,12 +120,12 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
 <div id="purr" hidden role="status">Meow!</div>
 <div id="about" hidden role="dialog" aria-labelledby="abouttitle"><article>
   <h2 id="abouttitle">Why this tree exists</h2>
-  <p>Everyone has a view on the world. This Christmas, put yours on the tree: what should change, what should stay, what should come back and what needs protecting. Then read what others wish for. You won't agree with all of it, and that's okay.</p>
-  <p>Inside is one big tree. Every wish becomes a light on it.</p>
-  <h3>What we wish for</h3>
-  <p>We wish for a world where people can say what they hope for, and hear each other out.</p>
+  <p>This tree brings together wishes from all over the world, to see how we come together and how we wish our world to be: the world we all live in and help make. It's open to every imagination, hope, pain and fantasy.</p>
+  <p>Wish for something we have never seen, or something our ancestors saw that we have only heard stories of. Something you feel strongly about changing, or something you feel should stay like this forever. Then we read each other's wishes and hang a sock on them to add some warmth.</p>
+  <h3>The creator's wish</h3>
+  <p>We wish for a world where people can say what they hope for, and hear each other out. And where calories take December off.</p>
   <h3>One tree, all of us</h3>
-  <p>Every light is one person's wish for how they want to see the world. Dragons? Summer all year long? More AI, or no AI? They won't all agree. Together they light up the tree.</p>
+  <p>Every light is one person's wish for how they want to see the world. Dragons? Summer all year long? More AI, or no AI? We won't all agree. Together we light up the tree.</p>
   <h3>How it works</h3>
   <p>Write your wish, carry it up the stairs and hang it. It becomes a light. Open other lights to read them, and leave a sock to say "I'm with you."</p>
   <h3>What we believe</h3>
@@ -147,6 +148,7 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
   <h1>Sleigh Your Truth</h1>
   <p class="rule">How do you wish for the world to be?</p>
   <p>A digital Christmas tree. Let's decorate it together, one wish and one light at a time.</p>
+  <p>Every light is one person's wish for how they want to see the world. Dragons? Summer all year long? More AI, or no AI? We won't all agree. Together we light up the tree.</p>
   <p class="tree"><b>Anonymous: no sign-up, no name, no email.</b></p>
   <button id="enter" disabled>Step inside</button>
   <small id="load">Setting up the room…</small>
