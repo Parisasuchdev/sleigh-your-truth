@@ -2,7 +2,7 @@
 
 A Christmas tree where people say how they think the world should be.
 
-**Visit:** https://wish-it-forward.globaltree.workers.dev/
+**Visit:** https://sleigh-your-truth.globaltree.workers.dev/
 
 ## Found a bug?
 

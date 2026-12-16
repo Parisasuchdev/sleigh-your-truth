@@ -70,9 +70,9 @@ cut("const socksOf=id=>{", "function redraw(){", "")
 cut("async function connect(){", "const halo=new THREE.Sprite", backend + "\n")
 
 # a report button on other people's wishes
-sub('<p id="sockhint">', '<button id="report">Report this wish</button>\n  <div id="reportask" hidden><p>Hide this wish for you and send it for review?</p><button id="reportyes">Yes, report it</button><button id="reportno">Keep it</button></div>\n  <p id="sockhint">')
-sub("$('sock').hidden=$('sockhint').hidden=mine||own;$('socks').hidden=mine;",
-    "$('sock').hidden=$('sockhint').hidden=mine||own;$('socks').hidden=mine;$('report').hidden=mine||own||!online;$('reportask').hidden=true;")
+sub('<button id="down"></button></div>', '<button id="down"></button></div>\n  <button id="report">Report this wish</button>\n  <div id="reportask" hidden><p>Hide this wish for you and send it for review?</p><button id="reportyes">Yes, report it</button><button id="reportno">Keep it</button></div>')
+sub("$('sock').hidden=mine||own;$('socks').hidden=mine;",
+    "$('sock').hidden=mine||own;$('socks').hidden=mine;$('report').hidden=mine||own||!online;$('reportask').hidden=true;")
 sub("$('another').addEventListener('click',()=>{",
     """$('report').addEventListener('click',()=>{$('report').hidden=true;$('reportask').hidden=false;$('reportno').focus();});
 $('reportno').addEventListener('click',()=>{$('reportask').hidden=true;$('report').hidden=false;$('report').focus();});
