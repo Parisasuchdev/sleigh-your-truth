@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wish It Forward</title>
+<title>Sleigh Your Truth</title>
 <meta name="claude:search" content="A walkable 3D Christmas scene: a small, round figure in a flannel shirt and bobble hat walks into a cozy living room with one giant Christmas tree, writes a wish for the world, climbs a spiral staircase and hangs it, where it becomes a small light. The room has a stone fireplace with stockings, armchairs, glowing lamps, and tall windows onto a snowy village of lit houses. Drag to turn the view and use the keys or an on-screen joystick to walk, like a third-person exploration scene.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -106,7 +106,7 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
 </head>
 <body>
 <div id="stage"></div>
-<div id="brand">Wish It Forward</div>
+<div id="brand">Sleigh Your Truth</div>
 <button id="aboutbtn" hidden>about this tree</button>
 <nav id="dock" hidden aria-label="Wishes">
   <button id="count"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6v10H3z"/><path d="M3 10l9 6 9-6"/></svg><span>Read a wish</span><b></b></button>
@@ -121,6 +121,7 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
 <div id="about" hidden role="dialog" aria-labelledby="abouttitle"><article>
   <h2 id="abouttitle">Why this tree exists</h2>
   <p>Everyone has a view on the world. This Christmas, put yours on the tree: what should change, what should stay, what should come back and what needs protecting. Then read what others wish for. You won't agree with all of it, and that's okay.</p>
+  <p>Inside is one big tree. Every wish becomes a light on it.</p>
   <h3>What we wish for</h3>
   <p>We wish for a world where people can say what they hope for, and hear each other out.</p>
   <h3>One tree, all of us</h3>
@@ -136,17 +137,19 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
     <li><b>You don't have to agree.</b> You do have to be decent.</li>
     <li><b>Nothing to sell.</b> No ads, no sponsors.</li>
   </ul>
+  <h3>Your privacy</h3>
+  <p>We never ask for your name or email, and your country is optional. To stop spam, we keep a scrambled code made from your network address, not the address itself. The services that host this site may keep their own logs. Everyone can read your wish, so leave out anything that could identify you.</p>
   <h3>Keeping the tree kind</h3>
   <p>We check the wishes regularly. Anything disrespectful, offensive, abusive, illegal or just gibberish may be removed. If you spot one, please report it.</p>
-  <p>Found a bug? <a href="https://github.com/Parisasuchdev/wish-it-forward/issues/new" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:700">Report a bug</a> on GitHub.</p>
+  <p>Found a bug? <a href="https://github.com/Parisasuchdev/sleigh-your-truth/issues/new" target="_blank" rel="noopener noreferrer" style="color:inherit;font-weight:700">Report a bug</a> on GitHub.</p>
   <button id="aboutclose">Back to the tree</button>
 </article></div>
 <button id="sound" hidden aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Sound on</span></button>
 <div id="intro"><div class="card">
-  <h1>Wish It Forward</h1>
+  <h1>Sleigh Your Truth</h1>
   <p class="rule">How should the world be? Say what you really think.</p>
-  <p>Everyone has a view on the world. This Christmas, put yours on the tree: what should change, what should stay, what should come back and what needs protecting. Then read what others wish for. You won't agree with all of it, and that's okay.</p>
-  <p class="tree">Inside is one big tree. Every wish becomes a light on it.</p>
+  <p>Hang your wish for the world on one shared tree, and see what others wish for.</p>
+  <p class="tree"><b>Anonymous: no sign-up, no name, no email.</b></p>
   <button id="enter" disabled>Step inside</button>
   <small id="load">Setting up the room…</small>
 </div></div>
@@ -1744,7 +1747,7 @@ addEventListener('resize',()=>{
 
 // ---------- controls ----------
 const pos=new THREE.Vector3(0,0,ZF-.9),INTRO_TO=new THREE.Vector3(-.2,0,3.8);
-let face=Math.PI,camYaw=.17,camPitch=.1,camDist=5.8,mode='idle',phase=0,lastSin=0;
+let tilt=.34,reachBack=-1,face=Math.PI,camYaw=.17,camPitch=.1,camDist=5.8,mode='idle',phase=0,lastSin=0;
 const keys=new Set(),joy={x:0,y:0};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;keys.add(e.code);if(e.code.startsWith('Arrow'))e.preventDefault();});
 addEventListener('keyup',e=>keys.delete(e.code));
@@ -1885,14 +1888,18 @@ function update(dt,t){
   glow.position.set(pos.x+Math.sin(camYaw),1.7,pos.z+Math.cos(camYaw));
   // the camera orbits behind the walker and looks a little upward, toward the tree
   const tgt=new THREE.Vector3(pos.x,1,pos.z),cp=Math.cos(camPitch);
-  const c=new THREE.Vector3(tgt.x+Math.sin(camYaw)*cp*camDist,tgt.y+Math.sin(camPitch)*camDist,tgt.z+Math.cos(camYaw)*cp*camDist);
+  // the opening screen looks up into the dark rafters so the words read well; inside, the view settles lower
+  const opening=mode==='idle';
+  tilt+=((opening?.34:.13)-tilt)*Math.min(1,dt*1.5);reachBack+=((opening?-1:0)-reachBack)*Math.min(1,dt*1.5);
+  const dist=camDist+reachBack;
+  const c=new THREE.Vector3(tgt.x+Math.sin(camYaw)*cp*dist,tgt.y+Math.sin(camPitch)*dist,tgt.z+Math.cos(camYaw)*cp*dist);
   c.x=clamp(c.x,-RW+.3,RW-.3);c.z=clamp(c.z,ZB+.3,ZF-.2);c.y=clamp(c.y,.25,RH-1);
   const dir=c.clone().sub(tgt),len=dir.length();dir.divideScalar(len);
   ray.set(tgt,dir);ray.far=len;
   const hit=ray.intersectObjects(camBlockers,true)[0];
   if(hit)c.copy(tgt).addScaledVector(dir,Math.max(.6,hit.distance-.2));
   if(dt===0||hit)camera.position.copy(c);else camera.position.lerp(c,Math.min(1,dt*8));
-  look.set(tgt.x,tgt.y+camDist*.13,tgt.z);camera.lookAt(look);
+  look.set(tgt.x,tgt.y+dist*tilt,tgt.z);camera.lookAt(look);
 }
 function tell(text){$('hint').textContent=text;showHint();}
 let hintTimer=0;

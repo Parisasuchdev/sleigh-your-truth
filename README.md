@@ -1,4 +1,4 @@
-# Wish It Forward
+# Sleigh Your Truth
 
 A Christmas tree where people say how they think the world should be.
 
