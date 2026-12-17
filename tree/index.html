@@ -152,8 +152,8 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
 <div id="intro"><div class="card">
   <h1>Sleigh Your Truth</h1>
   <p class="rule">How do we wish for the world to be?</p>
-  <p>A digital Christmas tree. Let's decorate it together, one wish and one light at a time.</p>
-  <p>Every light is a wish for how we want to see the world. Dragons? Summer all year long? More AI, or no AI? We won't all agree. Together we light up the tree.</p>
+  <p>A digital Christmas tree, lit by wishes from around the world.</p>
+  <p>Make a wish and it becomes a light on the tree. Every light holds someone's wish, from somewhere on the globe. Tap one to read it. Let's fill the tree with light by New Year.</p>
   <p class="tree"><b>Anonymous: no sign-up, no name, no email.</b></p>
   <button id="enter" disabled>Step inside</button>
   <small id="load">Setting up the room…</small>
@@ -206,9 +206,10 @@ const TAU=Math.PI*2;
 
 // ---------- renderer ----------
 let renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:touch?'default':'high-performance'});}
 catch(e){$('load').textContent='This scene needs WebGL, which this browser has turned off.';throw e;}
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+// phones have far less graphics memory: fewer pixels, and below, no glow passes and a thinner tree
+renderer.setPixelRatio(Math.min(devicePixelRatio,touch?1.5:2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.1;
@@ -1185,8 +1186,10 @@ const NG=(()=>{
   }
   return mergeGeometries(parts);
 })();
-const needleMesh=new THREE.InstancedMesh(NG,new THREE.MeshStandardMaterial({roughness:.8,side:THREE.DoubleSide}),needles.length);
-needles.forEach((m,i)=>{needleMesh.setMatrixAt(i,m);needleMesh.setColorAt(i,needleCol[i]);});
+// on phones: every other needle, each a little bigger, with a simpler material
+const keep=needles.map((m,i)=>i).filter(i=>!touch||i%2===0),fatter=new THREE.Vector3(1.4,1.4,1.4);
+const needleMesh=new THREE.InstancedMesh(NG,touch?new THREE.MeshLambertMaterial({side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({roughness:.8,side:THREE.DoubleSide}),keep.length);
+keep.forEach((i,n)=>{needleMesh.setMatrixAt(n,touch?needles[i].scale(fatter):needles[i]);needleMesh.setColorAt(n,needleCol[i]);});
 scene.add(needleMesh);
 const bulbMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.15,8,6),new THREE.MeshBasicMaterial(),bulbs.length);
 bulbs.forEach((b,i)=>{_s.setScalar(b.size);TM.compose(b.p,_q.identity(),_s);bulbMesh.setMatrixAt(i,TM);bulbMesh.setColorAt(i,new THREE.Color(1,1,1));});
@@ -1943,7 +1946,7 @@ $('enter').addEventListener('click',()=>{
 const clock=new THREE.Clock();
 // start sharp; on a slow device step the resolution down a little, never so far that edges turn jagged
 let sharp=renderer.getPixelRatio(),paceFrom=0,paceLast=0,paceCount=0;
-const softFloor=Math.min(sharp,1.5);
+const softFloor=Math.min(sharp,touch?1:1.5);
 function pace(){
   const now=performance.now(),paused=now-paceLast>500;paceLast=now;
   if(paused||mode==='idle'){paceFrom=now;paceCount=0;return;}
@@ -1952,6 +1955,10 @@ function pace(){
   const fps=paceCount*1000/(now-paceFrom);paceFrom=now;paceCount=0;
   if(fps<30&&sharp>softFloor){sharp=Math.max(softFloor,sharp-.25);renderer.setPixelRatio(sharp);composer.setPixelRatio(sharp);}
 }
+// phones draw straight to the screen: no extra full-size pictures held in memory
+const draw=()=>touch?renderer.render(scene,camera):composer.render();
+// if the graphics memory is taken away anyway, start again instead of leaving a blank page
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();setTimeout(()=>location.reload(),600);},{once:true});
 function frame(){
   pace();
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
@@ -1978,7 +1985,7 @@ function frame(){
     }
     snowGeo.attributes.position.needsUpdate=true;
   }
-  composer.render();
+  draw();
   requestAnimationFrame(frame);
 }
 update(0,0);
@@ -2192,9 +2199,9 @@ $('intro').addEventListener('click',e=>{
 function warmUp(){
   const back=[];
   scene.traverse(o=>{if(o.isLight)return;back.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false;});
-  composer.render();
+  draw();
   for(const [o,v,c] of back){o.visible=v;o.frustumCulled=c;}
-  composer.render();
+  draw();
 }
 warmUp();
 requestAnimationFrame(frame);
