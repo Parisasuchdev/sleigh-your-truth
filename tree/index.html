@@ -2013,14 +2013,13 @@ const hinge=new THREE.Group(),doorway=[],porchSnow=new Float32Array(600*3);
     box(w,h,.3,new THREE.MeshStandardMaterial({map:t,roughness:1,emissiveMap:t,emissive:0x3a2a2a}),x,y,-.15,front);
   };
   wall(4.1,5,-2.95,2.5);wall(4.1,5,2.95,2.5);wall(1.8,2.1,0,3.95);
-  const trim=std(0xd8cbb8),snow=std(0xb9c6e4),wood=std(0x6d4591),dark=std(0x2a1a14),pine=std(0x1d4030),gold=lit(0xffd98a);
+  const trim=std(0xd8cbb8),snow=std(0xb9c6e4),wood=std(0x6d4591),dark=std(0x2a1a14),pine=std(0x2c6b47),gold=lit(0xffd98a);
   // gable and two roofs heaped with snow
   const gable=new THREE.Shape([new THREE.Vector2(-5,0),new THREE.Vector2(5,0),new THREE.Vector2(0,2.4)]);
   mesh(new THREE.ExtrudeGeometry(gable,{depth:.3,bevelEnabled:false}),std(0x3a2233),0,5,-.3,front);
   for(const s of[-1,1]){const r=box(5.8,.3,1,snow,s*2.6,6.2,0,front);r.rotation.z=-s*Math.atan2(2.4,5);}
   // the door, on a hinge so it can swing inward; it glows a little so it reads as the way in
-  wood.emissive.set(0x24123a);trim.emissive.set(0x2a2018);
-  mesh(new THREE.PlaneGeometry(2.8,3.8),lit(0xffb25c),0,1.7,-.75,front);
+  pine.emissive.set(0x12331f);wood.emissive.set(0x24123a);trim.emissive.set(0x2a2018);
   for(const s of[-1,1])box(.18,3,.42,trim,s*.86,1.5,-.1,front);
   box(2,.2,.42,trim,0,2.98,-.1,front);
   hinge.position.set(-.75,0,-.12);front.add(hinge);
@@ -2056,25 +2055,146 @@ const hinge=new THREE.Group(),doorway=[],porchSnow=new Float32Array(600*3);
   for(const[x,z,k]of[[-5,1.4,1],[5.1,1.2,.9],[-7.2,3,1.2],[7.4,2.6,1.1]])
     for(let i=0;i<3;i++){mesh(new THREE.ConeGeometry((1-i*.22)*k,1.3*k,10),pine,x,(.8+i*.75)*k,z,front);
       mesh(new THREE.ConeGeometry((.45-i*.09)*k,.42*k,10),snow,x,(1.25+i*.75)*k,z,front);}
+  // ---- inside, seen through the open door: lit by itself, so it glows against the night ----
+  {
+    const mats={},m=c=>mats[c]||(mats[c]=lit(c));
+    const planks=cv(256,256,g=>{for(let i=0;i<8;i++){g.fillStyle=['#9a6134','#87532c','#a86d3c'][i%3];g.fillRect(i*32,0,32,256);g.fillStyle='#5d381d';g.fillRect(i*32,0,2,256);g.fillRect(i*32,(i*97)%240,32,2);}});
+    const floor=mesh(new THREE.PlaneGeometry(5.6,7),new THREE.MeshBasicMaterial({map:planks,color:0xd9c2ae}),0,.19,-3.8,front);floor.rotation.x=-Math.PI/2;
+    box(5.6,4.4,.1,m(0x6a3f6e),0,2.2,-7.3,front);
+    for(const x of[-2.8,2.8]){box(.1,4.4,7,m(0x573259),x,2.2,-3.8,front);box(.14,1,7,m(0x3d2340),x,.7,-3.8,front);box(.18,.08,7,m(0xd8b98c),x,1.22,-3.8,front);}
+    box(5.6,.1,7,m(0x2c1a20),0,4.4,-3.8,front);
+    for(let z=-1.5;z>-7;z-=1.6)box(5.6,.16,.2,m(0x4a2c1c),0,4.27,z,front);
+    for(let i=0;i<=22;i++)mesh(new THREE.SphereGeometry(.035,8,6),m(0xffe6a8),-2.7+i*.245,3.9-.2*Math.abs(Math.sin(i*TAU/11)),-7.15,front);
+    const rug=mesh(new THREE.CircleGeometry(1.5,32),m(0x7a3f86),.5,.2,-4.9,front);rug.rotation.x=-Math.PI/2;
+    // the wishing tree, with its stair winding up
+    const TX=.55,TZ=-5.1;
+    mesh(new THREE.CylinderGeometry(.12,.15,.5,10),m(0x5a3a22),TX,.4,TZ,front);
+    for(let i=0;i<6;i++){
+      const r=1.15-i*.16,y=.95+i*.48;
+      mesh(new THREE.ConeGeometry(r,.85,18),m(i%2?0x2f6b45:0x27593a),TX,y,TZ,front);
+      for(let k=0;k<9;k++){const a=k*TAU/9+i*.7;
+        mesh(new THREE.SphereGeometry(.045,8,6),m([0xffd98a,0xc9a2ff,0xfff1d0][(k+i)%3]),TX+Math.cos(a)*r*.8,y-.25,TZ+Math.sin(a)*r*.8,front);}
+    }
+    mesh(new THREE.SphereGeometry(.11,12,10),m(0xfff1c0),TX,3.82,TZ,front);
+    for(let i=0;i<34;i++){
+      const a=i*.42,r=1.3-i*.019,y=.3+i*.082,x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r;
+      const step=box(.34,.05,.16,m(0xb98150),x,y,z,front);step.rotation.y=-a;
+      if(i%2===0){box(.025,.3,.025,m(0xd8b98c),TX+Math.cos(a)*(r+.17),y+.17,TZ+Math.sin(a)*(r+.17),front);}
+    }
+    for(const[x,z,k,c]of[[-.55,-4.3,.34,0x8a5ac2],[-.2,-3.9,.22,0xd9b25a],[1.55,-4.2,.3,0xe8dcc8],[1.9,-4.8,.42,0x5b7fb0]]){
+      box(k,k,k,m(c),x,.19+k/2,z,front);box(k*1.02,k*1.02,k*.16,m(0xffe6a8),x,.19+k/2,z,front);
+    }
+    // fireplace, stockings and a night window
+    box(1.5,1.7,.3,m(0x8a5240),-1.75,1.05,-7.1,front);box(1.8,.12,.45,m(0xd8b98c),-1.75,1.95,-7.05,front);
+    box(.9,.9,.1,m(0x1a0d08),-1.75,.65,-6.93,front);
+    for(const[x,h,c]of[[-1.95,.45,0xff8a2a],[-1.75,.62,0xffc04a],[-1.55,.4,0xff7a20]])mesh(new THREE.ConeGeometry(.12,h,10),m(c),x,.22+h/2,-6.86,front);
+    for(const x of[-2.2,-1.3]){box(.14,.34,.06,m(0x8a5ac2),x,1.67,-6.8,front);box(.24,.13,.06,m(0x8a5ac2),x+.05,1.47,-6.8,front);box(.18,.08,.07,m(0xf4ead8),x,1.86,-6.8,front);}
+    box(1.3,1.9,.06,m(0xe8d8bc),2,2.1,-7.24,front);box(1.14,1.74,.06,m(0x1c3566),2,2.1,-7.2,front);
+    mesh(new THREE.CircleGeometry(.57,24,0,Math.PI),m(0xe8d8bc),2,3.05,-7.2,front);mesh(new THREE.CircleGeometry(.48,24,0,Math.PI),m(0x1c3566),2,3.05,-7.16,front);
+    for(let i=0;i<14;i++)mesh(new THREE.SphereGeometry(.018,6,4),m(0xffffff),2+rr(-.5,.5),rr(1.3,3),-7.15,front);
+    box(.05,1.74,.03,m(0xe8d8bc),2,2.1,-7.15,front);box(1.14,.05,.03,m(0xe8d8bc),2,2.1,-7.15,front);
+  }
+  // ---- more to notice outside ----
+  {
+    const berry=lit(0xc9a2ff),warm=lit(0xffe2a0),ice=lit(0x9fb6e0),red=std(0x7d55a3),mat=std(0x6b4a30),brickTop=std(0x5f333f);
+    // a garland of leaves and lights around the door
+    const sprig=(x,y,i)=>{mesh(new THREE.IcosahedronGeometry(.13,0),pine,x,y,.14,front).rotation.set(i,i*2,i*3);
+      if(i%2===0)mesh(new THREE.SphereGeometry(.028,8,6),i%4?berry:warm,x+rr(-.06,.06),y+rr(-.06,.06),.27,front);};
+    let n=0;for(let y=.35;y<3.1;y+=.14){sprig(-1.02,y,n++);sprig(1.02,y,n++);}
+    for(let x=-1.02;x<=1.03;x+=.14)sprig(x,3.14+.08*Math.cos(x*1.5),n++);
+    // a little roof over the door, heaped with snow and dripping icicles
+    for(const sd of[-1,1]){const a=box(1.5,.12,.8,wood,sd*.68,3.55,.4,front);a.rotation.z=-sd*.32;
+      const b=box(1.54,.1,.86,snow,sd*.69,3.66,.4,front);b.rotation.z=-sd*.32;}
+    const icicle=(x,y,z,h)=>{mesh(new THREE.ConeGeometry(.028,h,6),ice,x,y-h/2,z,front).rotation.z=Math.PI;};
+    for(let x=-1.35;x<=1.36;x+=.15)icicle(x,3.55-Math.abs(x)*.33,.82,rr(.07,.22));
+    for(let x=-4.9;x<=4.9;x+=.22)icicle(x,4.99,.16,rr(.08,.3));
+    // round window in the gable, and a chimney
+    mesh(new THREE.CircleGeometry(.42,28),warm,0,5.85,.02,front);mesh(new THREE.TorusGeometry(.45,.07,8,32),trim,0,5.85,.04,front);
+    box(.05,.86,.05,trim,0,5.85,.06,front);box(.86,.05,.05,trim,0,5.85,.06,front);
+    box(.7,1.5,.6,brickTop,2.9,6.6,-.5,front);box(.86,.16,.76,snow,2.9,7.42,-.5,front);
+    // curtains, little wreaths and candles at the windows
+    for(const x of[-2.7,2.7]){
+      for(const sd of[-1,1]){const c=box(.26,1.6,.02,red,x+sd*.58,1.98,.035,front);c.rotation.z=sd*.07;}
+      mesh(new THREE.TorusGeometry(.19,.055,8,22),pine,x,2.35,.12,front);mesh(new THREE.SphereGeometry(.035,8,6),berry,x,2.15,.17,front);
+      for(const d of[-.55,0,.55]){box(.06,.2,.06,trim,x+d,1.14,.18,front);mesh(new THREE.SphereGeometry(.035,8,6),warm,x+d,1.29,.18,front);}
+    }
+    // potted trees, presents and a doormat by the step
+    for(const x of[-1.55,1.55]){
+      mesh(new THREE.CylinderGeometry(.2,.15,.3,14),red,x,.33,.55,front);
+      for(let i=0;i<3;i++)mesh(new THREE.ConeGeometry(.3-i*.07,.38,12),pine,x,.65+i*.22,.55,front);
+      for(let i=0;i<10;i++){const a=i*2.4,h=i/10;mesh(new THREE.SphereGeometry(.022,6,4),i%2?warm:berry,x+Math.cos(a)*(.27-h*.2),.55+h*.62,.55+Math.sin(a)*(.27-h*.2),front);}
+      mesh(new THREE.SphereGeometry(.05,8,6),warm,x,1.3,.55,front);
+    }
+    for(const[x,z,k,c]of[[-1.95,.95,.3,red],[1.95,.9,.24,wood],[2.2,.6,.36,mat]]){box(k,k,k,c,x,k/2,z,front);box(k*1.03,k*1.03,k*.14,gold,x,k/2,z,front);}
+    box(1.1,.03,.5,mat,0,.2,.68,front);
+    // path edges, footprints, a lamp post, a snowman, the moon and stars
+    for(let i=0;i<9;i++)for(const sd of[-1,1])mesh(new THREE.SphereGeometry(.2,10,6).scale(1.3,.6,1.6),snow,sd*1.1,.05,1.4+i*.75,front);
+    for(let i=0;i<10;i++){const f=mesh(new THREE.CircleGeometry(.09,10),std(0x2e2c3a),(i%2?.14:-.14),.02,1.3+i*.4,front);f.rotation.x=-Math.PI/2;f.scale.y=1.7;}
+    box(.09,2.6,.09,dark,3.9,1.3,2.2,front);mesh(new THREE.SphereGeometry(.17,14,10),warm,3.9,2.7,2.2,front);mesh(new THREE.ConeGeometry(.24,.18,8),dark,3.9,2.93,2.2,front);
+    for(const[r,y]of[[.42,.36],[.3,.93],[.21,1.34]])mesh(new THREE.SphereGeometry(r,16,12),snow,-3.9,y,1.8,front);
+    mesh(new THREE.ConeGeometry(.04,.2,8),std(0xe08a3a),-3.9,1.36,2.05,front).rotation.x=Math.PI/2;
+    for(const sd of[-1,1])mesh(new THREE.SphereGeometry(.028,8,6),dark,-3.9+sd*.08,1.43,2,front);
+    mesh(new THREE.TorusGeometry(.2,.05,8,20),red,-3.9,1.17,1.8,front).rotation.x=Math.PI/2;
+    mesh(new THREE.SphereGeometry(.5,24,18),lit(0xdfe6ff),-6.5,8.5,-6,front);
+    for(let i=0;i<120;i++)mesh(new THREE.SphereGeometry(.025,4,3),ice,rr(-14,14),rr(5,14),-8,front);
+  }
   for(let i=0;i<600;i++)porchSnow.set([rr(-9,9),rr(0,9),rr(.3,3.5)],i*3);
 }
+{
+  front.updateMatrixWorld(true);
+  const back=front.matrixWorld.clone().invert(),groups=new Map();
+  for(const o of front.children)if(o.isMesh&&!o.material.transparent){
+    const key=o.material.uuid+Object.keys(o.geometry.attributes).sort();
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(o);
+  }
+  for(const list of groups.values()){
+    if(list.length<2)continue;
+    const one=mergeGeometries(list.map(o=>(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(back.clone().multiply(o.matrixWorld))));
+    if(!one)continue;
+    front.add(new THREE.Mesh(one,list[0].material));
+    for(const o of list)o.removeFromParent();
+  }
+}
+const spill=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3),new THREE.MeshBasicMaterial({color:0xffb25c,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+spill.rotation.x=-Math.PI/2;spill.position.set(0,.22,1.3);front.add(spill);
 const porchGeo=new THREE.BufferGeometry();porchGeo.setAttribute('position',new THREE.BufferAttribute(porchSnow,3));
 front.add(new THREE.Points(porchGeo,new THREE.PointsMaterial({map:dotTex,size:.07,transparent:true,depthWrite:false,color:0xe8f0ff,fog:false})));
+// our walker comes up the path, waits at the door, then goes in ahead of us
+const guest=walker.clone(true),guestParts=[],ownParts=[];
+walker.traverse(o=>ownParts.push(o));guest.traverse(o=>guestParts.push(o));
+const twin=o=>guestParts[ownParts.indexOf(o)],guestLegs=legs.map(twin),guestArms=arms.map(twin),guestMats=new Map();
+for(const o of guestParts)if(o.isMesh&&o.material.color&&o.material.emissive){
+  if(!guestMats.has(o.material)){const c=o.material.clone();c.emissive.copy(c.color).multiplyScalar(.22);if(c.map)c.emissiveMap=c.map;guestMats.set(o.material,c);}
+  o.material=guestMats.get(o.material);
+}
+guest.visible=true;guest.position.set(0,0,reduce?1.15:2.7);guest.rotation.set(0,Math.PI,0);front.add(guest);
+let stepPhase=0;
+function walkGuest(dt){
+  const z=guest.position.z,goal=doorTime<0?1.15:-3.4;
+  const moving=z>goal&&(doorTime<0||doorTime>.55||z>1.15);
+  if(moving){guest.position.z=Math.max(goal,z-dt*(doorTime<0?.75:1.8));stepPhase+=dt*9;}
+  const swing=moving?Math.sin(stepPhase)*.6:0;
+  guestLegs[0].rotation.x=swing;guestLegs[1].rotation.x=-swing;
+  guestArms[0].rotation.x=-swing*.8;guestArms[1].rotation.x=swing*.8;
+  guest.position.y=(guest.position.z<1?.19:0)+(moving?Math.abs(Math.sin(stepPhase))*.04:0);
+}
 // how far the door has opened, in seconds; below zero means nobody has stepped in yet
 let doorTime=-1;
 function porch(dt){
   if(!front.visible)return;
   if(!reduce){for(let i=1;i<1800;i+=3){porchSnow[i]-=dt*.6;if(porchSnow[i]<0)porchSnow[i]=9;}porchGeo.attributes.position.needsUpdate=true;}
   if(doorTime>=0)doorTime+=dt;
-  const ease=x=>x*x*(3-2*x),open=ease(clamp2(doorTime/1.1,0,1)),go=ease(clamp2((doorTime-.5)/1.6,0,1));
-  hinge.rotation.y=open*1.75;
+  walkGuest(dt);
+  const ease=x=>x*x*(3-2*x),open=ease(clamp2(doorTime/1.3,0,1)),go=ease(clamp2((doorTime-.9)/2,0,1));
+  hinge.rotation.y=open*1.75;spill.material.opacity=open*.3;
   // wide screens put the door beside the words; tall ones put it below them
   const wide=innerWidth>=700&&camera.aspect>=1.1,half=Math.tan(camera.fov*Math.PI/360);
   const far=2.9/((wide?.44:.3)*2*half);
-  camera.position.set(0,1.7,PZ-far*(1-go)-.15*go);camera.lookAt(0,1.7,PZ);
-  camera.setViewOffset(innerWidth,innerHeight,(wide?-.23:0)*innerWidth*(1-go),(wide?-.04:-.2)*innerHeight*(1-go),innerWidth,innerHeight);
-  if(doorTime>1.9)$('warm').style.opacity=1;
-  if(doorTime>2.35)goInside();
+  camera.position.set(0,1.7,PZ-far*(1-go)+1.2*go);camera.lookAt(0,1.7,PZ+5);
+  camera.setViewOffset(innerWidth,innerHeight,(wide?-.23:0)*innerWidth*(1-go),(wide?-.04:-.13)*innerHeight*(1-go),innerWidth,innerHeight);
+  if(doorTime>2.75)$('warm').style.opacity=1;
+  if(doorTime>3.2)goInside();
 }
 function goInside(){
   front.visible=false;camera.clearViewOffset();$('warm').style.opacity=0;
