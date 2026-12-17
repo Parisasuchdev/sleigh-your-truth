@@ -16,7 +16,6 @@ html,body{margin:0;height:100%;background:#0b0705;color:#f5ead8;font:16px/1.5 'N
 #stage canvas:active{cursor:grabbing}
 #brand{position:fixed;top:18px;left:20px;font:600 20px/1 'Baloo 2','Nunito',system-ui,sans-serif;opacity:0;transition:opacity 1.5s;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 #intro{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:linear-gradient(rgba(8,5,14,.72) 45%,rgba(8,5,14,.1) 70%,rgba(8,5,14,.55));transition:opacity 1.2s}
-#warm{position:fixed;inset:0;background:#e9a35c;opacity:0;pointer-events:none;transition:opacity .45s;z-index:2}
 @media (min-width:700px) and (min-aspect-ratio:11/10){#intro{justify-items:start;background:linear-gradient(90deg,rgba(8,5,14,.86) 34%,rgba(8,5,14,.05) 66%)}#intro .card{max-width:min(34rem,50vw)}}
 @media (max-width:699px),(max-aspect-ratio:11/10){#intro{place-items:stretch center;grid-template-rows:100%}#intro .card{display:flex;flex-direction:column;align-items:center;min-height:100%;box-sizing:border-box;padding-top:max(28px,5vh)}#intro #enter{margin-top:auto}}
 .card{text-align:center;max-width:34rem;padding:24px}
@@ -149,7 +148,6 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
   <button id="aboutclose">Back to the tree</button>
 </article></div>
 <button id="sound" hidden aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Sound on</span></button>
-<div id="warm"></div>
 <div id="intro"><div class="card">
   <h1>Sleigh Your Truth</h1>
   <p class="rule">How do we wish for the world to be?</p>
@@ -474,9 +472,10 @@ wall('b',RW*2,[[-8.6,1.1],[-1.25,2],[3.8,2.4],[8.4,1.3]]);
 wall('f',RW*2,[[-6,2.6],[6,2.6]],true);
 
 // a normal front door at x=0
-box(1.5,2.4,.1,M.mantel,0,1.2,ZF+.05);
-for(const y of[.65,1.72])box(1.1,.8,.05,M.darkWood,0,y,ZF-.01);
-mesh(new THREE.SphereGeometry(.06,10,8),M.gold,.55,1.15,ZF-.07);
+const innerDoor=new THREE.Group();scene.add(innerDoor);
+box(1.5,2.4,.1,M.mantel,0,1.2,ZF+.05,innerDoor);
+for(const y of[.65,1.72])box(1.1,.8,.05,M.darkWood,0,y,ZF-.01,innerDoor);
+mesh(new THREE.SphereGeometry(.06,10,8),M.gold,.55,1.15,ZF-.07,innerDoor);
 for(const s of[-1,1])box(.14,2.55,.14,M.trim,s*.82,1.27,ZF-.03);
 box(1.8,.16,.14,M.trim,0,2.52,ZF-.03);
 
@@ -1927,7 +1926,7 @@ if(touch)$('hint').textContent='Drag to turn the view · use the circle to walk'
 $('enter').addEventListener('click',()=>{
   initAudio();
   $('intro').classList.add('gone');$('brand').style.opacity=1;$('aboutbtn').hidden=false;
-  if(reduce){front.visible=false;camera.clearViewOffset();pos.copy(INTRO_TO);face=Math.PI+.3;mode='walk';showHint();setUI();openFromHash();}else doorTime=0;
+  if(reduce){leaveFront();pos.copy(INTRO_TO);face=Math.PI+.3;mode='walk';showHint();setUI();openFromHash();}else doorTime=0;
 });
 
 // ---------- loop ----------
@@ -1976,7 +1975,7 @@ update(0,0);
 // join everything that never moves into one shape per material: far fewer draw calls, so a smoother walk
 function bake(){
   scene.updateMatrixWorld(true);
-  const moving=new Set([walker,puppy,cat,mithu,envelope]),groups=new Map();
+  const moving=new Set([walker,puppy,cat,mithu,envelope,innerDoor]),groups=new Map();
   const visit=o=>{
     if(moving.has(o)||!o.visible)return;
     if(o.isMesh&&!o.isInstancedMesh&&!o.children.length&&!Array.isArray(o.material)&&!o.material.transparent&&o.matrixWorld.determinant()>0){
@@ -1997,7 +1996,8 @@ function bake(){
 }
 bake();
 // ---------- the front of the house, seen before stepping inside ----------
-const PZ=60,front=new THREE.Group();front.position.set(0,0,PZ);front.rotation.y=Math.PI;scene.add(front);
+const PZ=ZF+.75,STOP=7.2,front=new THREE.Group();front.position.set(0,0,PZ);scene.add(front);
+walker.visible=false;innerDoor.visible=false;
 const hinge=new THREE.Group(),doorway=[],porchSnow=new Float32Array(600*3);
 {
   const std=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
@@ -2012,7 +2012,10 @@ const hinge=new THREE.Group(),doorway=[],porchSnow=new Float32Array(600*3);
     const t=bricks.clone();rep(t,w/2,h/2);
     box(w,h,.3,new THREE.MeshStandardMaterial({map:t,roughness:1,emissiveMap:t,emissive:0x3a2a2a}),x,y,-.15,front);
   };
-  wall(4.1,5,-2.95,2.5);wall(4.1,5,2.95,2.5);wall(1.8,2.1,0,3.95);
+  wall(4.25,5,-2.875,2.5);wall(4.25,5,2.875,2.5);wall(1.5,2.58,0,3.71);
+  // night sky around the house, hiding the room's outer wall
+  const night=new THREE.MeshBasicMaterial({color:0x0b0a1c,fog:false});
+  for(const[w,h,x,y]of[[25,30,-17.5,15],[25,30,17.5,15],[10,25,0,17.5]])mesh(new THREE.PlaneGeometry(w,h),night,x,y,-.33,front);
   const trim=std(0xd8cbb8),snow=std(0xb9c6e4),wood=std(0x6d4591),dark=std(0x2a1a14),pine=std(0x2c6b47),gold=lit(0xffd98a);
   // gable and two roofs heaped with snow
   const gable=new THREE.Shape([new THREE.Vector2(-5,0),new THREE.Vector2(5,0),new THREE.Vector2(0,2.4)]);
@@ -2020,16 +2023,17 @@ const hinge=new THREE.Group(),doorway=[],porchSnow=new Float32Array(600*3);
   for(const s of[-1,1]){const r=box(5.8,.3,1,snow,s*2.6,6.2,0,front);r.rotation.z=-s*Math.atan2(2.4,5);}
   // the door, on a hinge so it can swing inward; it glows a little so it reads as the way in
   pine.emissive.set(0x12331f);wood.emissive.set(0x24123a);trim.emissive.set(0x2a2018);
-  for(const s of[-1,1])box(.18,3,.42,trim,s*.86,1.5,-.1,front);
-  box(2,.2,.42,trim,0,2.98,-.1,front);
+  for(const s of[-1,1])box(.18,2.5,.42,trim,s*.84,1.25,-.1,front);
+  box(1.9,.18,.42,trim,0,2.5,-.1,front);
+  box(1.8,.04,.8,dark,0,-.015,-.38,front);
   hinge.position.set(-.75,0,-.12);front.add(hinge);
-  doorway.push(box(1.5,2.68,.1,wood,.75,1.54,0,hinge));
+  doorway.push(box(1.5,2.38,.1,wood,.75,1.21,0,hinge));
   const panel=std(0x7d55a3);panel.emissive.set(0x2c1844);
-  for(const y of[.85,2.2])box(1.08,.9,.04,panel,.75,y,.07,hinge);
-  mesh(new THREE.SphereGeometry(.07,12,10),gold,1.34,1.35,.13,hinge);
-  const wreath=mesh(new THREE.TorusGeometry(.3,.09,10,28),pine,.75,2.05,.16,hinge);
+  for(const y of[.64,1.77])box(1.08,.8,.04,panel,.75,y,.07,hinge);
+  mesh(new THREE.SphereGeometry(.07,12,10),gold,1.34,1.15,.13,hinge);
+  const wreath=mesh(new THREE.TorusGeometry(.3,.09,10,28),pine,.75,1.77,.16,hinge);
   for(let i=0;i<9;i++){const a=i*TAU/9;mesh(new THREE.SphereGeometry(.028,8,6),gold,Math.cos(a)*.3,Math.sin(a)*.3,.09,wreath);}
-  for(const s of[-1,1]){const b=mesh(new THREE.ConeGeometry(.1,.22,8),std(0x8a5ac2),.75+s*.1,1.73,.2,hinge);b.rotation.z=-s*1.9;}
+  for(const s of[-1,1]){const b=mesh(new THREE.ConeGeometry(.1,.22,8),std(0x8a5ac2),.75+s*.1,1.45,.2,hinge);b.rotation.z=-s*1.9;}
   // lit windows
   const pane=cv(128,128,g=>{
     const f=g.createLinearGradient(0,0,0,128);f.addColorStop(0,'#c9793a');f.addColorStop(1,'#f4b968');g.fillStyle=f;g.fillRect(0,0,128,128);
@@ -2050,58 +2054,19 @@ const hinge=new THREE.Group(),doorway=[],porchSnow=new Float32Array(600*3);
   }
   for(let i=0;i<=40;i++)mesh(new THREE.SphereGeometry(.05,8,6),lit(i%2?0xffd98a:0xc9a2ff),-5+i*.25,4.85-.14*Math.abs(Math.sin(i*TAU/16)),.08,front);
   box(2.6,.18,1,std(0x6b6470),0,.09,.5,front);
-  const ground=mesh(new THREE.PlaneGeometry(60,40),std(0x8895b5),0,0,0,front);ground.rotation.x=-Math.PI/2;
+  const ground=mesh(new THREE.PlaneGeometry(60,20),std(0x8895b5),0,0,10,front);ground.rotation.x=-Math.PI/2;
   const path=mesh(new THREE.PlaneGeometry(1.8,14),std(0x4d4a5c),0,.01,7.5,front);path.rotation.x=-Math.PI/2;
   for(const[x,z,k]of[[-5,1.4,1],[5.1,1.2,.9],[-7.2,3,1.2],[7.4,2.6,1.1]])
     for(let i=0;i<3;i++){mesh(new THREE.ConeGeometry((1-i*.22)*k,1.3*k,10),pine,x,(.8+i*.75)*k,z,front);
       mesh(new THREE.ConeGeometry((.45-i*.09)*k,.42*k,10),snow,x,(1.25+i*.75)*k,z,front);}
-  // ---- inside, seen through the open door: lit by itself, so it glows against the night ----
-  {
-    const mats={},m=c=>mats[c]||(mats[c]=lit(c));
-    const planks=cv(256,256,g=>{for(let i=0;i<8;i++){g.fillStyle=['#9a6134','#87532c','#a86d3c'][i%3];g.fillRect(i*32,0,32,256);g.fillStyle='#5d381d';g.fillRect(i*32,0,2,256);g.fillRect(i*32,(i*97)%240,32,2);}});
-    const floor=mesh(new THREE.PlaneGeometry(5.6,7),new THREE.MeshBasicMaterial({map:planks,color:0xd9c2ae}),0,.19,-3.8,front);floor.rotation.x=-Math.PI/2;
-    box(5.6,4.4,.1,m(0x6a3f6e),0,2.2,-7.3,front);
-    for(const x of[-2.8,2.8]){box(.1,4.4,7,m(0x573259),x,2.2,-3.8,front);box(.14,1,7,m(0x3d2340),x,.7,-3.8,front);box(.18,.08,7,m(0xd8b98c),x,1.22,-3.8,front);}
-    box(5.6,.1,7,m(0x2c1a20),0,4.4,-3.8,front);
-    for(let z=-1.5;z>-7;z-=1.6)box(5.6,.16,.2,m(0x4a2c1c),0,4.27,z,front);
-    for(let i=0;i<=22;i++)mesh(new THREE.SphereGeometry(.035,8,6),m(0xffe6a8),-2.7+i*.245,3.9-.2*Math.abs(Math.sin(i*TAU/11)),-7.15,front);
-    const rug=mesh(new THREE.CircleGeometry(1.5,32),m(0x7a3f86),.5,.2,-4.9,front);rug.rotation.x=-Math.PI/2;
-    // the wishing tree, with its stair winding up
-    const TX=.55,TZ=-5.1;
-    mesh(new THREE.CylinderGeometry(.12,.15,.5,10),m(0x5a3a22),TX,.4,TZ,front);
-    for(let i=0;i<6;i++){
-      const r=1.15-i*.16,y=.95+i*.48;
-      mesh(new THREE.ConeGeometry(r,.85,18),m(i%2?0x2f6b45:0x27593a),TX,y,TZ,front);
-      for(let k=0;k<9;k++){const a=k*TAU/9+i*.7;
-        mesh(new THREE.SphereGeometry(.045,8,6),m([0xffd98a,0xc9a2ff,0xfff1d0][(k+i)%3]),TX+Math.cos(a)*r*.8,y-.25,TZ+Math.sin(a)*r*.8,front);}
-    }
-    mesh(new THREE.SphereGeometry(.11,12,10),m(0xfff1c0),TX,3.82,TZ,front);
-    for(let i=0;i<34;i++){
-      const a=i*.42,r=1.3-i*.019,y=.3+i*.082,x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r;
-      const step=box(.34,.05,.16,m(0xb98150),x,y,z,front);step.rotation.y=-a;
-      if(i%2===0){box(.025,.3,.025,m(0xd8b98c),TX+Math.cos(a)*(r+.17),y+.17,TZ+Math.sin(a)*(r+.17),front);}
-    }
-    for(const[x,z,k,c]of[[-.55,-4.3,.34,0x8a5ac2],[-.2,-3.9,.22,0xd9b25a],[1.55,-4.2,.3,0xe8dcc8],[1.9,-4.8,.42,0x5b7fb0]]){
-      box(k,k,k,m(c),x,.19+k/2,z,front);box(k*1.02,k*1.02,k*.16,m(0xffe6a8),x,.19+k/2,z,front);
-    }
-    // fireplace, stockings and a night window
-    box(1.5,1.7,.3,m(0x8a5240),-1.75,1.05,-7.1,front);box(1.8,.12,.45,m(0xd8b98c),-1.75,1.95,-7.05,front);
-    box(.9,.9,.1,m(0x1a0d08),-1.75,.65,-6.93,front);
-    for(const[x,h,c]of[[-1.95,.45,0xff8a2a],[-1.75,.62,0xffc04a],[-1.55,.4,0xff7a20]])mesh(new THREE.ConeGeometry(.12,h,10),m(c),x,.22+h/2,-6.86,front);
-    for(const x of[-2.2,-1.3]){box(.14,.34,.06,m(0x8a5ac2),x,1.67,-6.8,front);box(.24,.13,.06,m(0x8a5ac2),x+.05,1.47,-6.8,front);box(.18,.08,.07,m(0xf4ead8),x,1.86,-6.8,front);}
-    box(1.3,1.9,.06,m(0xe8d8bc),2,2.1,-7.24,front);box(1.14,1.74,.06,m(0x1c3566),2,2.1,-7.2,front);
-    mesh(new THREE.CircleGeometry(.57,24,0,Math.PI),m(0xe8d8bc),2,3.05,-7.2,front);mesh(new THREE.CircleGeometry(.48,24,0,Math.PI),m(0x1c3566),2,3.05,-7.16,front);
-    for(let i=0;i<14;i++)mesh(new THREE.SphereGeometry(.018,6,4),m(0xffffff),2+rr(-.5,.5),rr(1.3,3),-7.15,front);
-    box(.05,1.74,.03,m(0xe8d8bc),2,2.1,-7.15,front);box(1.14,.05,.03,m(0xe8d8bc),2,2.1,-7.15,front);
-  }
   // ---- more to notice outside ----
   {
     const berry=lit(0xc9a2ff),warm=lit(0xffe2a0),ice=lit(0x9fb6e0),red=std(0x7d55a3),mat=std(0x6b4a30),brickTop=std(0x5f333f);
     // a garland of leaves and lights around the door
     const sprig=(x,y,i)=>{mesh(new THREE.IcosahedronGeometry(.13,0),pine,x,y,.14,front).rotation.set(i,i*2,i*3);
       if(i%2===0)mesh(new THREE.SphereGeometry(.028,8,6),i%4?berry:warm,x+rr(-.06,.06),y+rr(-.06,.06),.27,front);};
-    let n=0;for(let y=.35;y<3.1;y+=.14){sprig(-1.02,y,n++);sprig(1.02,y,n++);}
-    for(let x=-1.02;x<=1.03;x+=.14)sprig(x,3.14+.08*Math.cos(x*1.5),n++);
+    let n=0;for(let y=.35;y<2.65;y+=.14){sprig(-.99,y,n++);sprig(.99,y,n++);}
+    for(let x=-.99;x<=1;x+=.14)sprig(x,2.68+.08*Math.cos(x*1.5),n++);
     // a little roof over the door, heaped with snow and dripping icicles
     for(const sd of[-1,1]){const a=box(1.5,.12,.8,wood,sd*.68,3.55,.4,front);a.rotation.z=-sd*.32;
       const b=box(1.54,.1,.86,snow,sd*.69,3.66,.4,front);b.rotation.z=-sd*.32;}
@@ -2111,7 +2076,7 @@ const hinge=new THREE.Group(),doorway=[],porchSnow=new Float32Array(600*3);
     // round window in the gable, and a chimney
     mesh(new THREE.CircleGeometry(.42,28),warm,0,5.85,.02,front);mesh(new THREE.TorusGeometry(.45,.07,8,32),trim,0,5.85,.04,front);
     box(.05,.86,.05,trim,0,5.85,.06,front);box(.86,.05,.05,trim,0,5.85,.06,front);
-    box(.7,1.5,.6,brickTop,2.9,6.6,-.5,front);box(.86,.16,.76,snow,2.9,7.42,-.5,front);
+    box(.7,1.5,.6,brickTop,2.9,6.6,-.02,front);box(.86,.16,.76,snow,2.9,7.42,-.02,front);
     // curtains, little wreaths and candles at the windows
     for(const x of[-2.7,2.7]){
       for(const sd of[-1,1]){const c=box(.26,1.6,.02,red,x+sd*.58,1.98,.035,front);c.rotation.z=sd*.07;}
@@ -2135,8 +2100,8 @@ const hinge=new THREE.Group(),doorway=[],porchSnow=new Float32Array(600*3);
     mesh(new THREE.ConeGeometry(.04,.2,8),std(0xe08a3a),-3.9,1.36,2.05,front).rotation.x=Math.PI/2;
     for(const sd of[-1,1])mesh(new THREE.SphereGeometry(.028,8,6),dark,-3.9+sd*.08,1.43,2,front);
     mesh(new THREE.TorusGeometry(.2,.05,8,20),red,-3.9,1.17,1.8,front).rotation.x=Math.PI/2;
-    mesh(new THREE.SphereGeometry(.5,24,18),lit(0xdfe6ff),-6.5,8.5,-6,front);
-    for(let i=0;i<120;i++)mesh(new THREE.SphereGeometry(.025,4,3),ice,rr(-14,14),rr(5,14),-8,front);
+    mesh(new THREE.SphereGeometry(.5,24,18),lit(0xdfe6ff),-6.5,8.5,-.3,front);
+    for(let i=0;i<120;i++)mesh(new THREE.SphereGeometry(.025,4,3),ice,rr(-14,14),rr(5,14),-.31,front);
   }
   for(let i=0;i<600;i++)porchSnow.set([rr(-9,9),rr(0,9),rr(.3,3.5)],i*3);
 }
@@ -2171,13 +2136,13 @@ for(const o of guestParts)if(o.isMesh&&o.material.color&&o.material.emissive){
 guest.visible=true;guest.position.set(0,0,reduce?1.15:2.7);guest.rotation.set(0,Math.PI,0);front.add(guest);
 let stepPhase=0;
 function walkGuest(dt){
-  const z=guest.position.z,goal=doorTime<0?1.15:-3.4;
+  const z=guest.position.z,goal=doorTime<0?1.15:STOP-PZ;
   const moving=z>goal&&(doorTime<0||doorTime>.55||z>1.15);
   if(moving){guest.position.z=Math.max(goal,z-dt*(doorTime<0?.75:1.8));stepPhase+=dt*9;}
   const swing=moving?Math.sin(stepPhase)*.6:0;
   guestLegs[0].rotation.x=swing;guestLegs[1].rotation.x=-swing;
   guestArms[0].rotation.x=-swing*.8;guestArms[1].rotation.x=swing*.8;
-  guest.position.y=(guest.position.z<1?.19:0)+(moving?Math.abs(Math.sin(stepPhase))*.04:0);
+  guest.position.y=(guest.position.z<1&&guest.position.z>0?.19:0)+(moving?Math.abs(Math.sin(stepPhase))*.04:0);
 }
 // how far the door has opened, in seconds; below zero means nobody has stepped in yet
 let doorTime=-1;
@@ -2191,14 +2156,21 @@ function porch(dt){
   // wide screens put the door beside the words; tall ones put it below them
   const wide=innerWidth>=700&&camera.aspect>=1.1,half=Math.tan(camera.fov*Math.PI/360);
   const far=2.9/((wide?.44:.3)*2*half);
-  camera.position.set(0,1.7,PZ-far*(1-go)+1.2*go);camera.lookAt(0,1.7,PZ+5);
+  if(!inside){ // ask the room's camera where it will stand
+    pos.set(0,0,STOP);tilt=.13;reachBack=0;mode='intro';update(0,0);
+    inside={at:camera.position.clone(),look:look.clone()};mode='idle';walker.visible=false;
+  }
+  const side=go*go*go; // stay centred until we are through the frame
+  camera.position.set(inside.at.x*side,1.7+(inside.at.y-1.7)*go,PZ+far+(inside.at.z-PZ-far)*go);
+  camera.lookAt(inside.look.x*go,1.7+(inside.look.y-1.7)*go,PZ-5+(inside.look.z-PZ+5)*go);
   camera.setViewOffset(innerWidth,innerHeight,(wide?-.23:0)*innerWidth*(1-go),(wide?-.04:-.13)*innerHeight*(1-go),innerWidth,innerHeight);
-  if(doorTime>2.75)$('warm').style.opacity=1;
-  if(doorTime>3.2)goInside();
+  for(const[from,to]of guestMats)to.emissive.copy(from.color).multiplyScalar(.22*(1-go));
+  if(doorTime>2.95)goInside();
 }
+let inside=null;
+function leaveFront(){front.visible=false;innerDoor.visible=true;walker.visible=true;camera.clearViewOffset();}
 function goInside(){
-  front.visible=false;camera.clearViewOffset();$('warm').style.opacity=0;
-  tilt=.13;reachBack=0;mode='intro';update(0,0);
+  leaveFront();pos.set(0,0,STOP);tilt=.13;reachBack=0;mode='intro';update(0,0);
 }
 // tapping the door itself also steps in
 $('intro').addEventListener('click',e=>{
