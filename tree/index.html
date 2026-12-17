@@ -15,7 +15,10 @@ html,body{margin:0;height:100%;background:#0b0705;color:#f5ead8;font:16px/1.5 'N
 #stage canvas{display:block;touch-action:none;cursor:grab}
 #stage canvas:active{cursor:grabbing}
 #brand{position:fixed;top:18px;left:20px;font:600 20px/1 'Baloo 2','Nunito',system-ui,sans-serif;opacity:0;transition:opacity 1.5s;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-#intro{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(11,7,5,.2),rgba(11,7,5,.88) 72%);transition:opacity 1.2s}
+#intro{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:linear-gradient(rgba(8,5,14,.72) 45%,rgba(8,5,14,.1) 70%,rgba(8,5,14,.55));transition:opacity 1.2s}
+#warm{position:fixed;inset:0;background:#e9a35c;opacity:0;pointer-events:none;transition:opacity .45s;z-index:2}
+@media (min-width:700px) and (min-aspect-ratio:11/10){#intro{justify-items:start;background:linear-gradient(90deg,rgba(8,5,14,.86) 34%,rgba(8,5,14,.05) 66%)}#intro .card{max-width:min(34rem,50vw)}}
+@media (max-width:699px),(max-aspect-ratio:11/10){#intro{place-items:stretch center;grid-template-rows:100%}#intro .card{display:flex;flex-direction:column;align-items:center;min-height:100%;box-sizing:border-box;padding-top:max(28px,5vh)}#intro #enter{margin-top:auto}}
 .card{text-align:center;max-width:34rem;padding:24px}
 h1{font:600 clamp(36px,7vw,60px)/1.05 'Baloo 2','Nunito',system-ui,sans-serif;margin:0 0 14px}
 #intro p.rule{font:600 clamp(20px,3.6vw,26px)/1.25 'Baloo 2','Nunito',system-ui,sans-serif;color:#ffd58a;margin:0 0 10px}
@@ -146,6 +149,7 @@ textarea{height:170px;resize:none;line-height:32px;padding:0 12px;border-width:1
   <button id="aboutclose">Back to the tree</button>
 </article></div>
 <button id="sound" hidden aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Sound on</span></button>
+<div id="warm"></div>
 <div id="intro"><div class="card">
   <h1>Sleigh Your Truth</h1>
   <p class="rule">How do we wish for the world to be?</p>
@@ -1923,7 +1927,7 @@ if(touch)$('hint').textContent='Drag to turn the view · use the circle to walk'
 $('enter').addEventListener('click',()=>{
   initAudio();
   $('intro').classList.add('gone');$('brand').style.opacity=1;$('aboutbtn').hidden=false;
-  if(reduce){pos.copy(INTRO_TO);face=Math.PI+.3;mode='walk';showHint();setUI();openFromHash();}else mode='intro';
+  if(reduce){front.visible=false;camera.clearViewOffset();pos.copy(INTRO_TO);face=Math.PI+.3;mode='walk';showHint();setUI();openFromHash();}else doorTime=0;
 });
 
 // ---------- loop ----------
@@ -1943,6 +1947,7 @@ function frame(){
   pace();
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   update(dt,t);
+  porch(dt);
   for(let i=0;i<bulbs.length;i++){
     const b=bulbs[i],k=2.4*(reduce?1:.65+.35*Math.sin(t*b.sp+b.ph));
     bulbArr[i*3]=k;bulbArr[i*3+1]=k*(b.warm?.58:.74);bulbArr[i*3+2]=k*(b.warm?.2:.4);
@@ -1991,6 +1996,96 @@ function bake(){
   }
 }
 bake();
+// ---------- the front of the house, seen before stepping inside ----------
+const PZ=60,front=new THREE.Group();front.position.set(0,0,PZ);front.rotation.y=Math.PI;scene.add(front);
+const hinge=new THREE.Group(),doorway=[],porchSnow=new Float32Array(600*3);
+{
+  const std=c=>new THREE.MeshStandardMaterial({color:c,roughness:.95});
+  const lit=c=>new THREE.MeshBasicMaterial({color:c});
+  const bricks=cv(256,256,(g,w,h)=>{
+    g.fillStyle='#2b1a22';g.fillRect(0,0,w,h);
+    for(let r=0;r<12;r++)for(let c=-1;c<5;c++){
+      g.fillStyle=['#6d3b46','#5f333f','#764250'][(r*7+c*5+15)%3];g.fillRect(c*60+(r%2)*30+2,r*21.33+2,56,17);
+    }
+  });
+  const wall=(w,h,x,y)=>{
+    const t=bricks.clone();rep(t,w/2,h/2);
+    box(w,h,.3,new THREE.MeshStandardMaterial({map:t,roughness:1,emissiveMap:t,emissive:0x3a2a2a}),x,y,-.15,front);
+  };
+  wall(4.1,5,-2.95,2.5);wall(4.1,5,2.95,2.5);wall(1.8,2.1,0,3.95);
+  const trim=std(0xd8cbb8),snow=std(0xb9c6e4),wood=std(0x6d4591),dark=std(0x2a1a14),pine=std(0x1d4030),gold=lit(0xffd98a);
+  // gable and two roofs heaped with snow
+  const gable=new THREE.Shape([new THREE.Vector2(-5,0),new THREE.Vector2(5,0),new THREE.Vector2(0,2.4)]);
+  mesh(new THREE.ExtrudeGeometry(gable,{depth:.3,bevelEnabled:false}),std(0x3a2233),0,5,-.3,front);
+  for(const s of[-1,1]){const r=box(5.8,.3,1,snow,s*2.6,6.2,0,front);r.rotation.z=-s*Math.atan2(2.4,5);}
+  // the door, on a hinge so it can swing inward; it glows a little so it reads as the way in
+  wood.emissive.set(0x24123a);trim.emissive.set(0x2a2018);
+  mesh(new THREE.PlaneGeometry(2.8,3.8),lit(0xffb25c),0,1.7,-.75,front);
+  for(const s of[-1,1])box(.18,3,.42,trim,s*.86,1.5,-.1,front);
+  box(2,.2,.42,trim,0,2.98,-.1,front);
+  hinge.position.set(-.75,0,-.12);front.add(hinge);
+  doorway.push(box(1.5,2.68,.1,wood,.75,1.54,0,hinge));
+  const panel=std(0x7d55a3);panel.emissive.set(0x2c1844);
+  for(const y of[.85,2.2])box(1.08,.9,.04,panel,.75,y,.07,hinge);
+  mesh(new THREE.SphereGeometry(.07,12,10),gold,1.34,1.35,.13,hinge);
+  const wreath=mesh(new THREE.TorusGeometry(.3,.09,10,28),pine,.75,2.05,.16,hinge);
+  for(let i=0;i<9;i++){const a=i*TAU/9;mesh(new THREE.SphereGeometry(.028,8,6),gold,Math.cos(a)*.3,Math.sin(a)*.3,.09,wreath);}
+  for(const s of[-1,1]){const b=mesh(new THREE.ConeGeometry(.1,.22,8),std(0x8a5ac2),.75+s*.1,1.73,.2,hinge);b.rotation.z=-s*1.9;}
+  // lit windows
+  const pane=cv(128,128,g=>{
+    const f=g.createLinearGradient(0,0,0,128);f.addColorStop(0,'#c9793a');f.addColorStop(1,'#f4b968');g.fillStyle=f;g.fillRect(0,0,128,128);
+    g.fillStyle='#14331f';g.beginPath();g.moveTo(64,28);g.lineTo(98,112);g.lineTo(30,112);g.fill();
+    g.fillStyle='#ffe9b0';for(const[x,y]of[[64,44],[55,70],[76,78],[48,96],[68,100],[85,104]]){g.beginPath();g.arc(x,y,3,0,7);g.fill();}
+  });
+  for(const x of[-2.7,2.7]){
+    mesh(new THREE.PlaneGeometry(1.5,1.7),new THREE.MeshBasicMaterial({map:pane,color:0xcfc4bc}),x,1.95,.02,front);
+    for(const d of[-.78,.78])box(.1,1.8,.1,trim,x+d,1.95,.04,front);
+    for(const y of[1.07,2.83])box(1.66,.1,.1,trim,x,y,.04,front);
+    box(.06,1.7,.05,trim,x,1.95,.04,front);box(1.5,.06,.05,trim,x,1.95,.04,front);
+    box(1.8,.14,.3,snow,x,.98,.1,front);
+  }
+  // lanterns, a string of lights, step, path, snow and pines
+  for(const x of[-1.35,1.35]){
+    box(.24,.05,.2,dark,x,2.42,.14,front);box(.24,.05,.2,dark,x,2.02,.14,front);
+    mesh(new THREE.SphereGeometry(.12,12,10),gold,x,2.22,.14,front);
+  }
+  for(let i=0;i<=40;i++)mesh(new THREE.SphereGeometry(.05,8,6),lit(i%2?0xffd98a:0xc9a2ff),-5+i*.25,4.85-.14*Math.abs(Math.sin(i*TAU/16)),.08,front);
+  box(2.6,.18,1,std(0x6b6470),0,.09,.5,front);
+  const ground=mesh(new THREE.PlaneGeometry(60,40),std(0x8895b5),0,0,0,front);ground.rotation.x=-Math.PI/2;
+  const path=mesh(new THREE.PlaneGeometry(1.8,14),std(0x4d4a5c),0,.01,7.5,front);path.rotation.x=-Math.PI/2;
+  for(const[x,z,k]of[[-5,1.4,1],[5.1,1.2,.9],[-7.2,3,1.2],[7.4,2.6,1.1]])
+    for(let i=0;i<3;i++){mesh(new THREE.ConeGeometry((1-i*.22)*k,1.3*k,10),pine,x,(.8+i*.75)*k,z,front);
+      mesh(new THREE.ConeGeometry((.45-i*.09)*k,.42*k,10),snow,x,(1.25+i*.75)*k,z,front);}
+  for(let i=0;i<600;i++)porchSnow.set([rr(-9,9),rr(0,9),rr(.3,3.5)],i*3);
+}
+const porchGeo=new THREE.BufferGeometry();porchGeo.setAttribute('position',new THREE.BufferAttribute(porchSnow,3));
+front.add(new THREE.Points(porchGeo,new THREE.PointsMaterial({map:dotTex,size:.07,transparent:true,depthWrite:false,color:0xe8f0ff,fog:false})));
+// how far the door has opened, in seconds; below zero means nobody has stepped in yet
+let doorTime=-1;
+function porch(dt){
+  if(!front.visible)return;
+  if(!reduce){for(let i=1;i<1800;i+=3){porchSnow[i]-=dt*.6;if(porchSnow[i]<0)porchSnow[i]=9;}porchGeo.attributes.position.needsUpdate=true;}
+  if(doorTime>=0)doorTime+=dt;
+  const ease=x=>x*x*(3-2*x),open=ease(clamp2(doorTime/1.1,0,1)),go=ease(clamp2((doorTime-.5)/1.6,0,1));
+  hinge.rotation.y=open*1.75;
+  // wide screens put the door beside the words; tall ones put it below them
+  const wide=innerWidth>=700&&camera.aspect>=1.1,half=Math.tan(camera.fov*Math.PI/360);
+  const far=2.9/((wide?.44:.3)*2*half);
+  camera.position.set(0,1.7,PZ-far*(1-go)-.15*go);camera.lookAt(0,1.7,PZ);
+  camera.setViewOffset(innerWidth,innerHeight,(wide?-.23:0)*innerWidth*(1-go),(wide?-.04:-.2)*innerHeight*(1-go),innerWidth,innerHeight);
+  if(doorTime>1.9)$('warm').style.opacity=1;
+  if(doorTime>2.35)goInside();
+}
+function goInside(){
+  front.visible=false;camera.clearViewOffset();$('warm').style.opacity=0;
+  tilt=.13;reachBack=0;mode='intro';update(0,0);
+}
+// tapping the door itself also steps in
+$('intro').addEventListener('click',e=>{
+  if($('enter').disabled||doorTime>=0||e.target.closest('button'))return;
+  const tap=new THREE.Raycaster();tap.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),camera);
+  if(tap.intersectObjects(doorway).length)$('enter').click();
+});
 // send the whole room to the graphics card up front, so nothing stalls the first time it comes into view
 function warmUp(){
   const back=[];
